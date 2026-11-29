@@ -1,0 +1,22 @@
+{
+  "id": "c-llm-app-dev",
+  "domainSlug": "ai-data",
+  "slug": "llm-app-dev",
+  "title": "大模型应用开发实战",
+  "summary": "在 AI 入门课概念之上工程化落地：结构化输出与校验重试、Function Calling 执行循环、RAG 四段进阶（分块/检索/重排/评估）、Agent 循环与记忆管理——把「会聊天」变成「能干活」。",
+  "difficulty": 3,
+  "audience": "学完《AI 与数据入门》（了解 Prompt/LLM API/RAG 概念）、想动手做 LLM 应用的学习者",
+  "prereqs": "Python 基础 + 《AI 与数据入门》的 Prompt 工程与 LLM API/RAG 两篇；有任一家厂商 API Key",
+  "chapters": [
+    {
+      "id": "ch-llm-output",
+      "title": "让输出可用",
+      "lessons": ["l-llm-structured", "l-llm-tools"]
+    },
+    {
+      "id": "ch-llm-rag-agent",
+      "title": "检索增强与智能体",
+      "lessons": ["l-llm-rag-adv", "l-llm-agent"]
+    }
+  ]
+}

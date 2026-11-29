@@ -1,0 +1,86 @@
+{
+  "id": "q-ch-llm-rag-agent",
+  "scopeType": "chapter",
+  "scopeId": "ch-llm-rag-agent",
+  "title": "第 2 章随堂练习 · 检索增强与智能体",
+  "questions": [
+    {
+      "id": "q-ch-llm-rag-agent-1",
+      "stem": "RAG 端到端答案质量差，Recall@5 只有 40%。问题最可能在哪一段？",
+      "options": [
+        "生成段（prompt 写得不好）",
+        "检索段（分块策略/embedding）——Recall 低 = 相关文档根本没被找回来，生成段再好也无米下锅",
+        "重排段",
+        "温度设置"
+      ],
+      "answer": 1,
+      "explanation": "分段归因：Recall 低→分块/向量问题；Recall 高但答案烂→生成段；找到但排不到前面→重排。先测检索再谈其他——与性能优化的归因思想同源。",
+      "lessonId": "l-llm-rag-adv"
+    },
+    {
+      "id": "q-ch-llm-rag-agent-2",
+      "stem": "Markdown 技术文档做分块，最优起始策略是？",
+      "options": [
+        "固定 500 字硬切 + 大重叠",
+        "按标题层级切（每小节一个块，天然语义完整），超长小节内再按段落二切——有结构用结构，固定长度只是兜底",
+        "每个句子一个块，检索最细粒度",
+        "整篇文档一个块"
+      ],
+      "answer": 1,
+      "explanation": "标题/段落是文档自带的语义边界，比字数切割更保语义完整。句子级块上下文断裂，整篇块检索粒度太粗（一半是噪声）。",
+      "lessonId": "l-llm-rag-adv"
+    },
+    {
+      "id": "q-ch-llm-rag-agent-3",
+      "stem": "重排（rerank）为什么只对 TopK 的 5~20 个候选做，而不对全库做？",
+      "options": [
+        "重排模型收费太贵",
+        "重排是 cross-encoder 逐对细读，准但慢——先用向量检索（快而糙）从全库粗筛，再对少量候选精读",
+        "重排不需要候选",
+        "全库重排会出错"
+      ],
+      "answer": 1,
+      "explanation": "两阶段架构 = 「快粗筛 + 慢精排」的经典组合：召回（bi-encoder 向量）解决「从十万找二十」，重排（cross-encoder）解决「从二十挑五」。各取所长。",
+      "lessonId": "l-llm-rag-adv"
+    },
+    {
+      "id": "q-ch-llm-rag-agent-4",
+      "stem": "Agent 循环的终止条件为什么要「双保险」？",
+      "options": [
+        "让代码更健壮好看",
+        "模型自报 done 可能不可靠（陷入循环/永远说没做完）——硬性轮数上限兜底，失控时强制止损",
+        "API 要求两个条件",
+        "轮数上限就够了，不需要模型判断"
+      ],
+      "answer": 1,
+      "explanation": "「模型判断完成 + 硬性上限」双保险：模型自报正常情况下优雅结束，异常情况下轮数上限止损。任何自主循环都必须有程序侧的熔断。",
+      "lessonId": "l-llm-agent"
+    },
+    {
+      "id": "q-ch-llm-rag-agent-5",
+      "stem": "「能确定步骤的任务写成固定工作流，不可预知的才用 Agent」——这个判断的核心依据是？",
+      "options": [
+        "工作流代码量大，显得专业",
+        "Agent 的自主性换来了不可预测性与高成本——步骤可预知时，固定工作流更便宜、更稳定、可测试",
+        "Agent 框架还不成熟",
+        "模型不支持工作流"
+      ],
+      "answer": 1,
+      "explanation": "「确定性收益 vs 灵活性收益」的权衡：自主循环的每一步都是概率性的，能用代码写死就用代码写死——工程判断力的分界线。",
+      "lessonId": "l-llm-agent"
+    },
+    {
+      "id": "q-ch-llm-rag-agent-6",
+      "stem": "运维 Agent 里 restart 这类高风险写操作的正确设计是？",
+      "options": [
+        "直接让模型执行，效率最高",
+        "「请求确认」模式：Agent 输出操作建议 → 人工批准 → 程序执行——高风险动作永远留人工闸门",
+        "加密工具调用参数",
+        "限制每天调用次数"
+      ],
+      "answer": 1,
+      "explanation": "模型是「概率性正确」的——restart/deploy/退款类动作的后果不可逆，Agent 只能「建议」，执行决定权必须留给有业务上下文的人。",
+      "lessonId": "l-llm-agent"
+    }
+  ]
+}

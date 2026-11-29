@@ -1,0 +1,73 @@
+{
+  "id": "q-c-llm-app-dev",
+  "scopeType": "course",
+  "scopeId": "c-llm-app-dev",
+  "title": "课程自测 · 大模型应用开发实战",
+  "questions": [
+    {
+      "id": "q-c-llm-app-dev-1",
+      "stem": "「把聊天变成函数调用」的完整含义是？",
+      "options": [
+        "只指 Function Calling 机制",
+        "输入结构化（prompt 模板）+ 输出结构化（JSON+校验）+ 执行可控（FC 循环+白名单）——LLM 从「给人看的对话」变成「给程序用的组件」",
+        "把聊天记录存成函数",
+        "用函数模拟聊天"
+      ],
+      "answer": 1,
+      "explanation": "工程化的三层：结构化输入、结构化输出、可控执行。整门课的主线就是把「概率性的对话」包上「确定性的工程边界」。",
+      "lessonId": "l-llm-structured"
+    },
+    {
+      "id": "q-c-llm-app-dev-2",
+      "stem": "RAG、FC、Agent 三者的组合关系是？",
+      "options": [
+        "三者互斥，选一个用",
+        "FC 是「工具调用」机制，RAG 可以作为一个工具（检索工具）被 FC 调用，Agent 用 FC 循环自主编排——层层叠加，不是三选一",
+        "RAG 包含 FC，Agent 包含 RAG",
+        "Agent 和 RAG 是一回事"
+      ],
+      "answer": 1,
+      "explanation": "典型架构：Agent 循环里模型通过 FC 调用「知识库检索工具」（内部是 RAG 管线）——组件化思维让三者任意组合。",
+      "lessonId": "l-llm-agent"
+    },
+    {
+      "id": "q-c-llm-app-dev-3",
+      "stem": "LLM 应用的「可靠性」正确定义是？",
+      "options": [
+        "模型永不失败",
+        "失败可观测、可重试、可降级——重试带错误信息、失败进人工兜底清单，不静默丢失",
+        "把 temperature 调到 0",
+        "用最贵的模型"
+      ],
+      "answer": 1,
+      "explanation": "概率系统的可靠 = 管理失败而非消除失败：结构化输出篇的重试+降级、FC 篇的错误回填、Agent 篇的熔断，都是「失败管理」的具体形态。",
+      "lessonId": "l-llm-structured"
+    },
+    {
+      "id": "q-c-llm-app-dev-4",
+      "stem": "Agent 跑长任务后成本失控，第一优先检查什么？",
+      "options": [
+        "换更便宜的模型",
+        "上下文膨胀（工具结果全量进 messages、无记忆压缩）——先测每轮 token 用量定位膨胀源，再做裁剪/压缩/缓存",
+        "缩短系统提示词",
+        "提高温度"
+      ],
+      "answer": 1,
+      "explanation": "成本诊断从「用量观测」开始：每轮 usage 记录 → 找膨胀段（通常是被全量塞入的工具结果）→ 裁剪/摘要压缩/前缀缓存。换模型是最后一招。",
+      "lessonId": "l-llm-agent"
+    },
+    {
+      "id": "q-c-llm-app-dev-5",
+      "stem": "这门课反复强调的「分段评估」思想（RAG 四段、Agent 逐步骤），与哪些已学课程的思维相通？",
+      "options": [
+        "都不相通，是新领域新思维",
+        "与性能课的「LCP 四段归因」、Linux 课的「十步排查」相通——把复杂系统拆成可测量的段，分段定位责任再修复",
+        "只与统计课相通",
+        "与工程无关，是玄学"
+      ],
+      "answer": 1,
+      "explanation": "归因思维贯穿全平台：性能按加载段归因、故障按十步排查、RAG 按 chunk/retrieve/rerank/generate 分段——「可观测才有工程」是跨领域的通用方法论。",
+      "lessonId": "l-llm-rag-adv"
+    }
+  ]
+}

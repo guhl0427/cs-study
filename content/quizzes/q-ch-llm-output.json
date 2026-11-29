@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-llm-output",
+  "scopeType": "chapter",
+  "scopeId": "ch-llm-output",
+  "title": "第 1 章随堂练习 · 让输出可用",
+  "questions": [
+    {
+      "id": "q-ch-llm-output-1",
+      "stem": "API 的 JSON mode 与应用层的 Pydantic 校验各保证什么？",
+      "options": [
+        "都是保证字段值语义正确",
+        "JSON mode 保证「是合法 JSON 且字段齐全」（形状）；Pydantic 保证「值符合业务语义」（枚举/格式）——两层缺一不可",
+        "都是可选的，只用提示词约束就够",
+        "Pydantic 负责 API 调用"
+      ],
+      "answer": 1,
+      "explanation": "形状对但语义错的输出（sentiment 返回 'very mad'）完全合法于 JSON mode——语义边界只有应用层校验能守。双层防线 + 失败重试是可靠输出的标准结构。",
+      "lessonId": "l-llm-structured"
+    },
+    {
+      "id": "q-ch-llm-output-2",
+      "stem": "解析失败重试时，把什么喂回对话最有效？",
+      "options": [
+        "原 prompt 原样重发",
+        "把校验失败的具体错误信息（ValidationError 详情）喂回——模型看到自己错在哪才能修正",
+        "加大 temperature 重发",
+        "换一个模型重试"
+      ],
+      "answer": 1,
+      "explanation": "「错误信息回填」是 LLM 自纠错的核心模式：具体错误（'sentiment 必须是三选一，收到 very mad'）给模型明确的修正方向，比盲目重试成功率高得多。",
+      "lessonId": "l-llm-structured"
+    },
+    {
+      "id": "q-ch-llm-output-3",
+      "stem": "Function Calling 中「执行」动作由谁完成？",
+      "options": [
+        "模型直接执行函数并返回结果",
+        "你的程序执行——模型只输出「想调哪个工具+参数 JSON」的意图，执行权永远在程序手里",
+        "API 提供商代为执行",
+        "浏览器沙盒执行"
+      ],
+      "answer": 1,
+      "explanation": "FC 的本质分工：模型出主意（选工具+填参数），程序动手（执行+校验+回填）。这个边界是安全设计的基石——执行侧永远有权拒绝。",
+      "lessonId": "l-llm-tools"
+    },
+    {
+      "id": "q-ch-llm-output-4",
+      "stem": "工具的 description 应该怎么写？",
+      "options": [
+        "越短越好，比如「查天气」",
+        "写清「何时使用 + 参数从哪来」——模型靠描述判断场景匹配度，描述质量直接决定工具选择准确率",
+        "把函数源码贴进去",
+        "不用写，模型能猜"
+      ],
+      "answer": 1,
+      "explanation": "「查询指定城市当前天气。用户问天气/温度/下雨时使用」比「查天气」的选对率高一个量级——description 是模型的「工具说明书」，写给模型看的。",
+      "lessonId": "l-llm-tools"
+    },
+    {
+      "id": "q-ch-llm-output-5",
+      "stem": "工具执行返回 {error: 订单不存在} 时，正确的处理是？",
+      "options": [
+        "吞掉错误返回空字符串，让模型继续",
+        "把错误结构化回填给模型——它会向用户澄清「请确认订单号」而不是基于错误假设编造",
+        "程序直接向用户报错，中断流程",
+        "自动重试 100 次"
+      ],
+      "answer": 1,
+      "explanation": "错误是对话的一部分：模型看到 error 会调整策略（澄清/换工具/告知）。吞掉错误 = 模型在错误假设上继续回答 = 幻觉温床。",
+      "lessonId": "l-llm-tools"
+    }
+  ]
+}
