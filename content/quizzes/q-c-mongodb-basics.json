@@ -1,0 +1,73 @@
+{
+  "id": "q-c-mongodb-basics",
+  "scopeType": "course",
+  "scopeId": "c-mongodb-basics",
+  "title": "课程自测 · MongoDB 入门",
+  "questions": [
+    {
+      "id": "q-c-mongodb-basics-1",
+      "stem": "团队纠结「商品详情页要不要用 MongoDB 替换 MySQL」。决策维度里最不相关的是？",
+      "options": [
+        "商品数据的模式稳定度（字段经常变吗）",
+        "读多写少且要聚合展示（一次拿全）",
+        "服务器品牌",
+        "跨商品的高频事务需求（强一致要求）"
+      ],
+      "answer": 2,
+      "explanation": "选型三维度：模式灵活度、读写形状（聚合读取 vs 复杂 JOIN/事务）、一致性要求。基础设施品牌与数据库选型无关。",
+      "lessonId": "l-mongo-model"
+    },
+    {
+      "id": "q-c-mongodb-basics-2",
+      "stem": "「点赞防重复」与「页面访问计数」两个场景，各自最合适的工具是？",
+      "options": [
+        "都用 $inc 计数",
+        "点赞防重用 $addToSet（集合语义去重），访问计数用 upsert + $inc（存在则自增不存在则建）",
+        "都用 $addToSet",
+        "都用事务保证"
+      ],
+      "answer": 1,
+      "explanation": "$addToSet 天然去重表达「一人一赞」；upsert+$inc 是「确保存在再自增」的原子惯用法。两个场景语义不同，工具也不同。",
+      "lessonId": "l-mongo-crud"
+    },
+    {
+      "id": "q-c-mongodb-basics-3",
+      "stem": "聚合管道性能优化的第一原则是？",
+      "options": [
+        "所有管道都开 allowDiskUse",
+        "$match 与 $project 尽量前置——先筛掉数据、只留必要字段，让后续每一站都处理更少的数据",
+        "管道越长越好，功能更全",
+        "把聚合逻辑全部搬到应用层"
+      ],
+      "answer": 1,
+      "explanation": "先筛后算让 $group/$lookup 处理的数据量最小化，还可能命中索引。allowDiskUse 是逃生舱；应用层拉全量数据计算则是性能灾难。",
+      "lessonId": "l-mongo-agg"
+    },
+    {
+      "id": "q-c-mongodb-basics-4",
+      "stem": "注册接口「先查用户名是否存在，不存在再 insert」在并发下会重复注册。正确修法是？",
+      "options": [
+        "查询和插入之间加 sleep",
+        "给 username 建唯一索引，捕获 E11000 错误返回「用户名已占用」——约束交给数据库层，应用层查插存在竞态窗口",
+        "前端加按钮防抖就够了",
+        "换成 MongoDB 事务"
+      ],
+      "answer": 1,
+      "explanation": "并发下「查-插」两步之间存在窗口。唯一索引是数据库层的硬约束，天然防并发重复；应用层 catch E11000 转友好提示。",
+      "lessonId": "l-mongo-index"
+    },
+    {
+      "id": "q-c-mongodb-basics-5",
+      "stem": "回头看整个课程：MongoDB 相比关系型数据库最本质的建模差异是什么？",
+      "options": [
+        "MongoDB 没有索引",
+        "关系型范式化拆表消冗余（读用 JOIN 拼回），文档型收拢嵌入防 JOIN（读一次拿全）——「一起用就嵌一起，会爆炸就拆出去」是核心权衡",
+        "MongoDB 不需要设计模式",
+        "MongoDB 查询语言更简单所以一定更快"
+      ],
+      "answer": 1,
+      "explanation": "两种建法优化不同形状的读写：聚合读取与灵活模式是文档库甜区；复杂 JOIN 与强事务是关系型的甜区。建模决策跟着业务读写形状走。",
+      "lessonId": "l-mongo-model"
+    }
+  ]
+}

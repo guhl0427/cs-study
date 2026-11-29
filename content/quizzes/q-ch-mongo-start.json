@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-mongo-start",
+  "scopeType": "chapter",
+  "scopeId": "ch-mongo-start",
+  "title": "第 1 章随堂练习 · 文档模型与 CRUD",
+  "questions": [
+    {
+      "id": "q-ch-mongo-start-1",
+      "stem": "文章与评论：评论量增长不可预测，且需要按时间分页浏览全部评论。建模选择是？",
+      "options": [
+        "全部评论嵌入文章文档——一次查询拿全",
+        "评论独立集合引用（存 postId），或混合式（嵌入最新 5 条 + 总数）——无限增长的数据嵌入会把文档撑到 16MB 上限",
+        "所有数据存一个集合",
+        "一篇文章建一个集合"
+      ],
+      "answer": 1,
+      "explanation": "「一起用就嵌一起，会爆炸就拆出去」。评论独立增长、独立分页 → 引用；混合式兼顾「详情页要前 5 条热评」的读路径。",
+      "lessonId": "l-mongo-model"
+    },
+    {
+      "id": "q-ch-mongo-start-2",
+      "stem": "同事写了 `db.posts.updateOne(filter, { title: '新标题' })`，结果文档里其他字段全没了。原因是？",
+      "options": [
+        "MongoDB 的 bug",
+        "update 第二参数是裸对象 = 整个替换文档；修改字段必须用修饰符 $set——这是最危险的入门坑",
+        "字段名拼写错误",
+        "需要重启集合"
+      ],
+      "answer": 1,
+      "explanation": "update 的行为二分：裸对象替换、修饰符指令集修改。$set/$inc/$push 是日常主力，除非明确要替换整个文档，永远用修饰符。",
+      "lessonId": "l-mongo-crud"
+    },
+    {
+      "id": "q-ch-mongo-start-3",
+      "stem": "查询「tags 数组里同时包含 database 和 nosql 的文章」，正确的写法是？",
+      "options": [
+        "{ tags: 'database' }",
+        "{ tags: { $all: ['database', 'nosql'] } }——$all 要求同时包含全部给定值",
+        "{ tags: { $size: 2 } }",
+        "{ tags: { $in: ['database', 'nosql'] } }——$in 是包含任一"
+      ],
+      "answer": 1,
+      "explanation": "$in = OR（任一命中）、$all = AND（全要）、$size = 精确长度。数组查询三兄弟分清用途。",
+      "lessonId": "l-mongo-crud"
+    },
+    {
+      "id": "q-ch-mongo-start-4",
+      "stem": "deleteMany 打算清理 500 条过期文章，执行前的保命流程是？",
+      "options": [
+        "直接执行，MongoDB 有回滚",
+        "先用同条件 find() 确认影响面 → review → 再执行 deleteMany——MongoDB 无事务回滚，删了就没了",
+        "先备份整个服务器",
+        "把条件写宽松点，宁可多删"
+      ],
+      "answer": 1,
+      "explanation": "「先 find 后删」是批量变更的保命纪律。updateMany 同理。写错的条件在 find 下只是查错数据，在 deleteMany 下就是生产事故。",
+      "lessonId": "l-mongo-crud"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-mongo-advanced",
+  "scopeType": "chapter",
+  "scopeId": "ch-mongo-advanced",
+  "title": "第 2 章随堂练习 · 聚合与性能",
+  "questions": [
+    {
+      "id": "q-ch-mongo-advanced-1",
+      "stem": "聚合管道 `{ $group: { _id: 'author', n: { $sum: 1 } } }` 得到 n=10000 一组，哪里错了？",
+      "options": [
+        "$sum 的 1 应该写成 '1'",
+        "分组键写成字符串字面量 'author'，全部文档进同一组；取字段值要写 '$author'——$ 前缀的漏写是聚合第一名坑",
+        "$group 不支持 $sum",
+        "应该用 $count"
+      ],
+      "answer": 1,
+      "explanation": "管道里 '$字段名' 是取值表达式，'author' 是字面量。同理 $match 里 { views: 'views' } 也是值匹配不是字段引用。",
+      "lessonId": "l-mongo-agg"
+    },
+    {
+      "id": "q-ch-mongo-advanced-2",
+      "stem": "explain 输出里看到 stage: 'SORT'，说明什么？",
+      "options": [
+        "查询在内存里排序，没有吃到索引的排序能力——按 ESR 原则调整复合索引字段顺序",
+        "数据库正在故障",
+        "结果会自动排好，无需处理",
+        "索引损坏了"
+      ],
+      "answer": 0,
+      "explanation": "SORT 阶段 = 内存排序，数据量大时是性能杀手。复合索引按 E（等值）S（排序）R（范围）顺序设计后，sort 可由索引顺序免费提供。",
+      "lessonId": "l-mongo-index"
+    },
+    {
+      "id": "q-ch-mongo-advanced-3",
+      "stem": "explain 里 totalDocsExamined=500000、nReturned=5，正确的行动是？",
+      "options": [
+        "数字大说明数据量大，正常",
+        "扫描 50 万返回 5 条 = 索引缺失或选择性差——为该查询建合适的复合索引，重建后比值应接近 1:1",
+        "增加服务器内存",
+        "把查询改成 aggregate"
+      ],
+      "answer": 1,
+      "explanation": "examined/nReturned 比值是 explain 的健康核心指标。COLLSCAN 是极端情况（比值=集合大小），走错索引同样会大量无效扫描。",
+      "lessonId": "l-mongo-index"
+    },
+    {
+      "id": "q-ch-mongo-advanced-4",
+      "stem": "文章列表接口每次请求都跑 $lookup + $group 统计评论数，延迟 2 秒。工程上最优先的解法是？",
+      "options": [
+        "给服务器加内存",
+        "写入时冗余维护 commentCount 字段（新评论时 $inc），读取零聚合——文档库「用空间换读性能」的惯用法",
+        "把评论删掉一些",
+        "换成关系型数据库"
+      ],
+      "answer": 1,
+      "explanation": "热路径的重型聚合先问「能不能在写入时算好」。冗余字段 $inc 维护是单文档原子操作；聚合管道留给报表与低频场景。",
+      "lessonId": "l-mongo-agg"
+    },
+    {
+      "id": "q-ch-mongo-advanced-5",
+      "stem": "关于副本集下的「读己之写」：用户改完资料立刻刷新页面看到旧值，原因是？",
+      "options": [
+        "浏览器缓存问题",
+        "读请求被路由到从库（secondary），oplog 回放有毫秒级延迟——「写后立刻读」的场景应读 primary",
+        "文档格式错误",
+        "索引失效"
+      ],
+      "answer": 1,
+      "explanation": "副本集默认从主库读（强一致）；报表类可分流从库。从库读存在复制延迟，「写后读」必须回主库——这是读写分离的经典陷阱。",
+      "lessonId": "l-mongo-index"
+    }
+  ]
+}

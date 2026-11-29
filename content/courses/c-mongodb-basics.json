@@ -1,0 +1,22 @@
+{
+  "id": "c-mongodb-basics",
+  "domainSlug": "database",
+  "slug": "mongodb-basics",
+  "title": "MongoDB 入门：文档数据库实战",
+  "summary": "补齐数据库版图的「文档型」一格：建模嵌入/引用抉择、find 操作符体系、聚合管道报表、explain 与索引 ESR——用博客数据全程动手。",
+  "difficulty": 2,
+  "audience": "后端方向学习者；对灵活模式与聚合查询场景感兴趣的学习者",
+  "prereqs": "SQL 基础（对照着学效率翻倍）；Docker 基础（跑本地实例）",
+  "chapters": [
+    {
+      "id": "ch-mongo-start",
+      "title": "文档模型与 CRUD",
+      "lessons": ["l-mongo-model", "l-mongo-crud"]
+    },
+    {
+      "id": "ch-mongo-advanced",
+      "title": "聚合与性能",
+      "lessons": ["l-mongo-agg", "l-mongo-index"]
+    }
+  ]
+}
