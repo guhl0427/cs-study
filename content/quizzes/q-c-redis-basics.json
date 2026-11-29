@@ -1,0 +1,73 @@
+{
+  "id": "q-c-redis-basics",
+  "scopeType": "course",
+  "scopeId": "c-redis-basics",
+  "title": "课程自测 · Redis 入门",
+  "questions": [
+    {
+      "id": "q-c-redis-basics-1",
+      "stem": "新上线一个功能，你要把「验证码」「课程详情缓存」「用户学习计数」放进 Redis。三类数据的 TTL 与持久化配置应该是？",
+      "options": [
+        "全部永不过期、开 RDB",
+        "验证码短 TTL（5 分钟）+ 不需要持久化；课程缓存中 TTL + 可重建不持久化；学习计数必须持久化（AOF）且设合理 TTL——按数据可丢性分别决策",
+        "全部 24 小时 TTL + AOF everysec",
+        "由运维统一决定，开发不用管"
+      ],
+      "answer": 1,
+      "explanation": "Redis 的配置跟着数据角色走：临时数据短 TTL、缓存可重建、业务计数要持久化。一刀切的 TTL/持久化要么浪费内存要么丢关键数据。",
+      "lessonId": "l-redis-persist"
+    },
+    {
+      "id": "q-c-redis-basics-2",
+      "stem": "接口开始报 429 频繁，但用户声称只点了十几次。检查限流实现最该先看什么？",
+      "options": [
+        "前端按钮是否禁用",
+        "限流 key 的生成维度（是否把所有用户算成一个 IP/粒度过粗）与 INCR 后 EXPIRE 是否正确——计数 key 变永久会把用户永久限流",
+        "带宽是否够",
+        "Redis 是否重启过"
+      ],
+      "answer": 1,
+      "explanation": "INCR 与 EXPIRE 两步之间进程崩溃会让 key 变成永久计数，用户被无限期限流——原子化两步（Lua 或 SET NX EX 组合）是必修课；key 粒度也要按业务选择。",
+      "lessonId": "l-redis-patterns"
+    },
+    {
+      "id": "q-c-redis-basics-3",
+      "stem": "同事把用户购物车（JSON 对象、字段经常单独改）存进 Redis。更合适的结构是什么？",
+      "options": [
+        "维持 String + JSON，每次读-改-写整个对象",
+        "Hash——单字段 HSET/HGET 直接读写，不用序列化整个对象；字段经常单独变更时成本与竞态都更优",
+        "List 按顺序存字段",
+        "ZSet 按价格排序存"
+      ],
+      "answer": 1,
+      "explanation": "对象字段经常单独读写选 Hash；整体读写/嵌套复杂选 String+JSON。选型看「读写模式」，不是个人口味。",
+      "lessonId": "l-redis-structures"
+    },
+    {
+      "id": "q-c-redis-basics-4",
+      "stem": "把「每日签到次数排名」从 MySQL 迁到 Redis 后，接口延迟从 800ms 降到 5ms。这背后不是下列哪个原因？",
+      "options": [
+        "内存读取天然快于磁盘 I/O",
+        "ZSet 原生支持分数排序与名次查询，免掉应用层排序",
+        "Redis 索引比 MySQL B+ 树快",
+        "单线程避免了锁竞争"
+      ],
+      "answer": 2,
+      "explanation": "收益来自：内存层 + 合适结构（ZSet 排行语义）+ 单线程原子命令。「Redis 索引更快」是错误归因——两者索引机制不同场景不同，不是可比项。",
+      "lessonId": "l-redis-structures"
+    },
+    {
+      "id": "q-c-redis-basics-5",
+      "stem": "面试官问「Redis 分布式锁是绝对安全的吗」，最专业的回答是？",
+      "options": [
+        "是的，SET NX EX 就够了",
+        "不是绝对安全：超时误释放、时钟漂移都是理论缝隙——适合「防重复执行」这类幂等任务，资金级互斥要数据库唯一约束等第二道防线兜底",
+        "不是，所以完全不能用",
+        "取决于服务器配置"
+      ],
+      "answer": 1,
+      "explanation": "工程判断力 = 知道工具的适用边界。Redis 锁是「大概率正确」的第一道闸，真正的强互斥永远要有兜底机制（唯一约束/乐观锁）。",
+      "lessonId": "l-redis-patterns"
+    }
+  ]
+}

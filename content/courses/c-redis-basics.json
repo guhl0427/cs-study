@@ -1,0 +1,27 @@
+{
+  "id": "c-redis-basics",
+  "domainSlug": "database",
+  "slug": "redis-basics",
+  "title": "Redis 入门：缓存与实战模式",
+  "summary": "从五大结构选型到缓存三大故障，再到分布式锁、限流与会话共享——把 Redis 从「知道是缓存」学成「敢在生产用它协调多实例」。",
+  "difficulty": 2,
+  "audience": "后端方向学习者（必修）；做过 CRUD 项目想理解缓存层的学习者",
+  "prereqs": "后端基础（HTTP 与 CRUD 项目经验）；Docker 基础（跑本地实例）",
+  "chapters": [
+    {
+      "id": "ch-redis-structures",
+      "title": "数据结构与选型",
+      "lessons": ["l-redis-structures"]
+    },
+    {
+      "id": "ch-redis-cache",
+      "title": "缓存实战",
+      "lessons": ["l-redis-cache"]
+    },
+    {
+      "id": "ch-redis-ops",
+      "title": "运维与协调模式",
+      "lessons": ["l-redis-persist", "l-redis-patterns"]
+    }
+  ]
+}

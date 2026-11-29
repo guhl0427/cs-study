@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-redis-ops",
+  "scopeType": "chapter",
+  "scopeId": "ch-redis-ops",
+  "title": "第 3 章随堂练习 · 运维与协调模式",
+  "questions": [
+    {
+      "id": "q-ch-redis-ops-1",
+      "stem": "RDB 与 AOF 各自的「丢失上限」是？",
+      "options": [
+        "RDB 丢 1 秒，AOF 丢 5 分钟",
+        "RDB 丢「两次快照之间」（分钟级），AOF everysec 最多丢最后 1 秒——重要数据用 AOF，RDB 做兜底快照",
+        "两者都零丢失",
+        "都取决于服务器内存大小"
+      ],
+      "answer": 1,
+      "explanation": "RDB 是定期快照，快照间的写入宕机即丢；AOF everysec 每秒刷盘，丢失窗口约 1 秒。两者并用是常态：AOF 恢复优先，RDB 做快车道与异地备份。",
+      "lessonId": "l-redis-persist"
+    },
+    {
+      "id": "q-ch-redis-ops-2",
+      "stem": "TTL 到期的 key，Redis 在什么时机真正删除它？",
+      "options": [
+        "到点的精确瞬间删除",
+        "惰性（被访问时发现过期才删）+ 定期（每 100ms 随机抽查）混合删除——内存释放有滞后，别依赖「过期即释放」",
+        "只在重启时清理",
+        "由操作系统回收"
+      ],
+      "answer": 1,
+      "explanation": "惰性删除对 CPU 友好但不访问的 key 会堆积，定期删除兜底。推论：TTL 精确到毫秒的「自动删除逻辑」不要依赖，业务删除要自己显式 DEL。",
+      "lessonId": "l-redis-persist"
+    },
+    {
+      "id": "q-ch-redis-ops-3",
+      "stem": "Redis 实例当纯缓存用，maxmemory-policy 应该选哪个？",
+      "options": [
+        "noeviction（默认）——满了拒绝写入最安全",
+        "allkeys-lru（或 allkeys-lfu）——缓存的价值在留住热数据，淘汰最久未用的 key 正合业务语义",
+        "volatile-ttl",
+        "不配置，让操作系统管理"
+      ],
+      "answer": 1,
+      "explanation": "noeviction 下缓存满了写入全报错（服务异常）；allkeys-lru/lfu 自动腾出冷数据的空间。只有「key 不许随便丢」的主存储场景才选 noeviction + 容量规划。",
+      "lessonId": "l-redis-persist"
+    },
+    {
+      "id": "q-ch-redis-ops-4",
+      "stem": "分布式锁的释放为什么要「随机 token + Lua 原子比对删除」，而不是 GET 判断相等再 DEL？",
+      "options": [
+        "Lua 脚本执行速度更快",
+        "GET 与 DEL 两步之间存在窗口：锁恰好过期被其他实例抢走，DEL 会误删别人的锁——Lua 把「比对+删除」合成原子操作封死这条缝",
+        "GET 不支持字符串比较",
+        "DEL 有并发限制"
+      ],
+      "answer": 1,
+      "explanation": "持有者执行超时 → 锁过期 → B 抢走 → A 完成 GET 判断（还是自己的 token）→ DEL 误删 B 的锁。随机 token 标识所有权 + Lua 原子执行是标准修法。",
+      "lessonId": "l-redis-patterns"
+    },
+    {
+      "id": "q-ch-redis-ops-5",
+      "stem": "多实例部署下传统 Session 方案的问题与 Redis 解法是？",
+      "options": [
+        "Session 太大，需要压缩",
+        "Session 存在单实例内存里，请求被负载均衡到其他实例就「未登录」——Session 集中存 Redis 供所有实例共享",
+        "Cookie 跨域失败，需要改前端",
+        "JWT 天生解决了所有问题"
+      ],
+      "answer": 1,
+      "explanation": "connect-redis 把 Session 底仓换成 Redis，业务代码零改动。额外红利：DEL 会话 key 即可主动踢人下线——这是 JWT 方案做不到的。",
+      "lessonId": "l-redis-patterns"
+    }
+  ]
+}

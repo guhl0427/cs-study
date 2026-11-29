@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-redis-structures",
+  "scopeType": "chapter",
+  "scopeId": "ch-redis-structures",
+  "title": "第 1 章随堂练习 · 数据结构与选型",
+  "questions": [
+    {
+      "id": "q-ch-redis-structures-1",
+      "stem": "要实现「课程详情页的阅读量计数」，多个用户同时点会互相覆盖吗？该用哪个命令？",
+      "options": [
+        "GET 后 +1 再 SET——并发下会丢计数，两个请求都读到旧值",
+        "INCR——Redis 单线程原子自增，并发安全，这正是计数场景选它的原因",
+        "SET 直接设一个数字",
+        "HINCRBY，用哈希存"
+      ],
+      "answer": 1,
+      "explanation": "GET-改-SET 三步在并发下存在竞态；INCR 把「读改写」合成一条原子命令。计数器、限流、分布式锁都建立在单线程原子命令之上。",
+      "lessonId": "l-redis-structures"
+    },
+    {
+      "id": "q-ch-redis-structures-2",
+      "stem": "「找出两个用户的共同关注列表」，应该用什么结构 + 命令？",
+      "options": [
+        "String 存两个 JSON 数组，应用层求交集",
+        "Set + SINTER——集合类型一条命令算交集，这是关系计算场景的本命结构",
+        "List + LRANGE 全量拉回来自己过滤",
+        "ZSet 按 score 排序"
+      ],
+      "answer": 1,
+      "explanation": "Set 无序去重，SINTER/SUNION/SDIFF 直接做交并差运算；应用层拉全量重算 = 把 O(1) 级的集合运算退化成 O(N) 网络传输。",
+      "lessonId": "l-redis-structures"
+    },
+    {
+      "id": "q-ch-redis-structures-3",
+      "stem": "排行榜需求：「查前 10 名」「查某人当前名次」「更新分数后名次自动变」，最优结构是？",
+      "options": [
+        "String 存 JSON 排序结果，每次全量重算",
+        "Hash 按用户名存分数，应用层排序",
+        "ZSet——ZADD/ZINCRBY 更新分数，ZREVRANGE 取前 N，ZREVRANK 查名次，全部 O(log N) 原生支持",
+        "List 按分数插入维护顺序"
+      ],
+      "answer": 2,
+      "explanation": "ZSet（带分数的有序集合）是排行榜的本命结构：分数更新自动维护排序，名次查询直接命中，换任何其他结构都要在应用层重做排序与名次计算。",
+      "lessonId": "l-redis-structures"
+    },
+    {
+      "id": "q-ch-redis-structures-4",
+      "stem": "生产环境想列出所有以 cache: 开头的 key，正确做法是？",
+      "options": [
+        "KEYS cache:*——简单直接",
+        "SCAN 0 MATCH cache:* COUNT 100——游标分批扫描不阻塞；KEYS 是全量扫描，百万 key 时会卡死整个实例",
+        "HGETALL 一下",
+        "直接重启看日志"
+      ],
+      "answer": 1,
+      "explanation": "KEYS 全量扫描阻塞 Redis 单线程（事件循环同款问题），生产禁用；SCAN 游标增量返回，遍历过程服务不中断。删除大 key 同理用 UNLINK。",
+      "lessonId": "l-redis-structures"
+    }
+  ]
+}
