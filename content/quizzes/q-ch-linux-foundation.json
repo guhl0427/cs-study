@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-linux-foundation",
+  "scopeType": "chapter",
+  "scopeId": "ch-linux-foundation",
+  "title": "第 1 章随堂练习 · 登录与系统管理",
+  "questions": [
+    {
+      "id": "q-ch-linux-foundation-1",
+      "stem": "SSH 登录报 WARNING: UNPROTECTED PRIVATE KEY FILE，原因是？",
+      "options": [
+        "密钥过期了",
+        "私钥文件权限太开放——SSH 要求私钥只有本人可读（chmod 600 id_ed25519），否则拒绝使用",
+        "服务器防火墙拦截",
+        "SSH 版本太低"
+      ],
+      "answer": 1,
+      "explanation": "SSH 对私钥权限有硬检查：600 是正确姿态。这也体现权限模型（rwx）的实际意义——644 的私钥等于「组里其他人也能看」。",
+      "lessonId": "l-linux-basics"
+    },
+    {
+      "id": "q-ch-linux-foundation-2",
+      "stem": "chmod 755 deploy.sh 的三个权限组分别变成什么？",
+      "options": [
+        "所有人都是 rwx",
+        "所有者 rwx，组 r-x，其他人 r-x——自己全权，其他人都可读可执行（脚本/可执行文件的常见形态）",
+        "只有所有者能读",
+        "7 表示执行、5 表示只读"
+      ],
+      "answer": 1,
+      "explanation": "7=4+2+1（rwx），5=4+1（r-x）。755 是「我写、大家跑」；644 是「我写、大家读」（数据文件）；600 是「只有我能读」（私钥/敏感文件）。",
+      "lessonId": "l-linux-basics"
+    },
+    {
+      "id": "q-ch-linux-foundation-3",
+      "stem": "应用崩溃后无人管、重启服务器后忘了启动——systemd 的两个对应解法是？",
+      "options": [
+        "Restart=always（崩溃自动拉起）+ enable（开机自启 WantedBy=multi-user.target）",
+        "把应用写进 crontab 每分钟检查",
+        "用 nohup 挂后台",
+        "靠运维人工盯着"
+      ],
+      "answer": 0,
+      "explanation": "unit 文件 [Service] 的 Restart=always 实现自愈，[Install] 的 WantedBy=multi-user.target 实现开机自启——服务化就是「进程总管家」接管三死穴。",
+      "lessonId": "l-linux-service"
+    },
+    {
+      "id": "q-ch-linux-foundation-4",
+      "stem": "改完 unit 文件后必须执行哪条命令？忘了会怎样？",
+      "options": [
+        "systemctl restart 直接生效",
+        "systemctl daemon-reload——重新装载 unit 配置；忘了会导致改动不生效或报「unit file changed on disk」",
+        "重启整台服务器",
+        "journalctl --flush"
+      ],
+      "answer": 1,
+      "explanation": "daemon-reload 让 systemd 重新读盘上的 unit 文件。改文件 → daemon-reload → restart 是服务配置变更的标准三连。",
+      "lessonId": "l-linux-service"
+    },
+    {
+      "id": "q-ch-linux-foundation-5",
+      "stem": "为什么应用服务要用专用低权账号（如 deploy）跑，而不是 root？",
+      "options": [
+        "root 账号 CPU 占用高",
+        "最小权限：进程被攻破时损失范围 = 该账号权限——deploy 不能 sudo，攻击者拿到它也动不了系统层",
+        "root 不能跑 Node",
+        "没有区别，只是习惯"
+      ],
+      "answer": 1,
+      "explanation": "最小权限原则是贯穿系列课程的主线：Linux 账号隔离、Docker 镜像最小化、数据库只读账号……「爆炸半径」控制是安全的通用思想。",
+      "lessonId": "l-linux-basics"
+    }
+  ]
+}

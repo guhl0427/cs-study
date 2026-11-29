@@ -1,0 +1,73 @@
+{
+  "id": "q-c-linux-ops",
+  "scopeType": "course",
+  "scopeId": "c-linux-ops",
+  "title": "课程自测 · Linux 服务器入门",
+  "questions": [
+    {
+      "id": "q-c-linux-ops-1",
+      "stem": "「应用监听 127.0.0.1 导致外部连不上」的修复与配套安全设计是？",
+      "options": [
+        "改成监听 0.0.0.0 并直接把应用端口对公网开放",
+        "应用监听 0.0.0.0（或保持回环）+ 防火墙不对公网放行应用端口 + nginx 反代 80/443 对外——暴露面最小化",
+        "关闭防火墙解决一切",
+        "把服务换成 TCP 直连"
+      ],
+      "answer": 1,
+      "explanation": "「内网端口不对公网」+「公网只留 80/443 由反代转发」是标准架构。直接暴露应用端口等于把内部实现、调试接口全部暴露给攻击面。",
+      "lessonId": "l-linux-net"
+    },
+    {
+      "id": "q-c-linux-ops-2",
+      "stem": "日志排查的通用十步里，「对照部署/变更记录」为什么放在假设形成之前？",
+      "options": [
+        "部署记录里有日志格式说明",
+        "大部分故障是刚改出来的（变更诱发）：时间相关性对照能快速把「全量排查」收窄成「新变更的副作用」",
+        "纯粹是为了写复盘报告",
+        "部署记录包含完整错误堆栈"
+      ],
+      "answer": 1,
+      "explanation": "「故障时间点附近发生过什么变更」是排障效率最高的一问。变更管理（何时、谁、改了什么）的记录质量直接决定故障定位速度。",
+      "lessonId": "l-linux-logs"
+    },
+    {
+      "id": "q-c-linux-ops-3",
+      "stem": "systemd 的 Restart=always 与 Docker 课的「容器一次性、编排自愈」在哲学上的共同点是？",
+      "options": [
+        "都靠人工巡检",
+        "服务被当作可替换的「牲口」而非需要抢救的「宠物」：崩溃自动拉起、实例随时可换——把人从「救火」中解放出来",
+        "都禁止重启",
+        "都是虚拟机技术"
+      ],
+      "answer": 1,
+      "explanation": "自愈（Restart=always / K8s 探针拉起）的前提是「实例无状态可替换」，这又要求状态外置（数据库/卷）——整条链路环环相扣。",
+      "lessonId": "l-linux-service"
+    },
+    {
+      "id": "q-c-linux-ops-4",
+      "stem": "目录权限 644 导致用户「能 ls 却进不去」，根本原因是？",
+      "options": [
+        "文件系统损坏",
+        "目录的 x 位 = 进入权限（cd/exec），缺 x 时 r 只够「列出条目」却无法访问条目内容——权限位按目录语义解读",
+        "用户组配置错误",
+        "SELinux 强制拦截"
+      ],
+      "answer": 1,
+      "explanation": "rwx 对目录的含义与文件不同：r=列目录、w=增删其中文件、x=进入。这提醒我们：权限位不是抽象数字，每个位都有具体行为。",
+      "lessonId": "l-linux-basics"
+    },
+    {
+      "id": "q-c-linux-ops-5",
+      "stem": "这门课与 Docker 课程组合后的完整部署链路是什么？",
+      "options": [
+        "服务器上直接 npm install 跑起来即可",
+        "镜像构建推送（Docker/CI）→ 服务器侧拉起（compose/systemd 托管）→ 监听与防火墙检查（ss/ufw）→ 日志排查预案（journalctl）——容器管环境，Linux 管底座与排障",
+        "不需要 Docker，全靠 systemd",
+        "不需要 Linux 知识，全靠容器"
+      ],
+      "answer": 1,
+      "explanation": "两门课互补：Docker 固化「应用与环境」，Linux 提供底座（服务托管/网络/安全/排障）。真实运维两个工具箱都要有。",
+      "lessonId": "l-linux-service"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-linux-ops",
+  "scopeType": "chapter",
+  "scopeId": "ch-linux-ops",
+  "title": "第 2 章随堂练习 · 排障与安全",
+  "questions": [
+    {
+      "id": "q-ch-linux-ops-1",
+      "stem": "「服务莫名消失，应用日志里毫无痕迹」——下一步必查什么？",
+      "options": [
+        "重启服务了事",
+        "sudo dmesg | grep -i oom——OOM-killer 杀进程不会在应用日志留痕，内核日志才有记录",
+        "重装系统",
+        "把日志级别调成 debug"
+      ],
+      "answer": 1,
+      "explanation": "进程被内核直接杀掉时来不及写任何日志。「进程消失」类故障的排查三板斧：systemctl status → journalctl 时间窗 → dmesg 查 OOM。",
+      "lessonId": "l-linux-logs"
+    },
+    {
+      "id": "q-ch-linux-ops-2",
+      "stem": "统计「access.log 里访问量最大的 5 个 IP」，正确的管道是？",
+      "options": [
+        "cat access.log | head -5",
+        "awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5——切列→排序→去重计数→倒排→取前5",
+        "grep ip access.log | wc -l",
+        "tail -5 access.log"
+      ],
+      "answer": 1,
+      "explanation": "四段式统计是日志分析的通用算式：awk 取字段、sort 打平顺序（uniq -c 依赖相邻重复）、uniq -c 计数、sort -rn 倒排、head 截断。",
+      "lessonId": "l-linux-logs"
+    },
+    {
+      "id": "q-ch-linux-ops-3",
+      "stem": "服务起了但浏览器访问不通，第一嫌疑是 ss 输出的哪个字段？",
+      "options": [
+        "进程 PID 大小",
+        "LISTEN 行的监听地址——127.0.0.1 表示只听本机回环（外部永远进不来），0.0.0.0 才是监听所有网卡",
+        "Recv-Q 数字",
+        "连接数量"
+      ],
+      "answer": 1,
+      "explanation": "很多框架默认只听 localhost。「服务起了但连不上」的四环排查：服务状态 → 监听地址（ss）→ 防火墙/安全组 → 应用响应。",
+      "lessonId": "l-linux-net"
+    },
+    {
+      "id": "q-ch-linux-ops-4",
+      "stem": "在一台新服务器上启用 ufw，第一条命令应该是什么？",
+      "options": [
+        "ufw enable——先把门禁打开",
+        "ufw allow 22/tcp（先放行 SSH）再 enable——默认全拒的防火墙会在开启瞬间把 SSH 锁死在门外",
+        "ufw default deny incoming",
+        "ufw status"
+      ],
+      "answer": 1,
+      "explanation": "「先开洞再关门」：allow 22 → 其他规则 → enable。云服务器还有安全组这一层门禁（控制台），两层都要放行。",
+      "lessonId": "l-linux-net"
+    },
+    {
+      "id": "q-ch-linux-ops-5",
+      "stem": "修改 sshd_config 加固后，正确的验证流程是？",
+      "options": [
+        "立刻断开当前会话测试",
+        "reload sshd → 先开一个新终端用新配置登录验证 → 确认可用后再断开旧会话——保留旧会话做备份通道防锁死",
+        "重启服务器验证",
+        "不需要验证，配置写对就行"
+      ],
+      "answer": 1,
+      "explanation": "远程改自己的进门配置是「拆自己的桥」：任何笔误都可能锁死自己。新会话验证 + 旧会话兜底是远程运维的标准安全流程。",
+      "lessonId": "l-linux-net"
+    }
+  ]
+}

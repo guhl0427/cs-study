@@ -1,0 +1,22 @@
+{
+  "id": "c-linux-ops",
+  "domainSlug": "tools",
+  "slug": "linux-ops",
+  "title": "Linux 服务器入门与运维",
+  "summary": "第一次接管服务器需要的全部基本功：SSH 密钥与权限模型、systemd 服务化与崩溃自愈、日志排查十步法、网络四环破案与安全基线——跟做为主线全程动手。",
+  "difficulty": 2,
+  "audience": "把项目部署到云服务器/虚拟机的学习者；后端与运维方向（建议与 Docker 课程配套学习）",
+  "prereqs": "命令行基础（Git 课程的 Shell 篇即可覆盖）；一台可用的 Linux 环境（云主机/虚拟机/WSL 均可）",
+  "chapters": [
+    {
+      "id": "ch-linux-foundation",
+      "title": "登录与系统管理",
+      "lessons": ["l-linux-basics", "l-linux-service"]
+    },
+    {
+      "id": "ch-linux-ops",
+      "title": "排障与安全",
+      "lessons": ["l-linux-logs", "l-linux-net"]
+    }
+  ]
+}
