@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-docker-deploy",
+  "scopeType": "chapter",
+  "scopeId": "ch-docker-deploy",
+  "title": "第 2 章随堂练习 · 编排与发布",
+  "questions": [
+    {
+      "id": "q-ch-docker-deploy-1",
+      "stem": "compose 里 app 连接数据库的主机地址应该写什么？",
+      "options": [
+        "localhost:3306——这是容器自己的 localhost，连不到 db 容器",
+        "服务名 db（Compose 网络内服务名即 DNS 主机名），如 mysql://root:secret@db:3306/todo",
+        "宿主机 IP",
+        "127.0.0.1"
+      ],
+      "answer": 1,
+      "explanation": "Compose 为全部服务建独立网络：容器间用服务名解析。宿主机访问才走 ports 映射的 localhost:端口。容器互联靠宿主机端口是常见反模式。",
+      "lessonId": "l-docker-compose"
+    },
+    {
+      "id": "q-ch-docker-deploy-2",
+      "stem": "depends_on 默认行为的问题与 service_healthy 的作用是？",
+      "options": [
+        "depends_on 会让服务无限重启",
+        "默认只保证「容器启动了」，不保证「服务就绪了」（MySQL 起来后还要初始化十几秒）——healthcheck + condition: service_healthy 才是真正等到「可用」",
+        "healthcheck 是给监控平台看的，与启动顺序无关",
+        "两者互不相干"
+      ],
+      "answer": 1,
+      "explanation": "「进程活着」≠「服务可用」。健康检查定义就绪标准，depends_on 的 condition 让编排真正等待就绪——与 /healthz 端点、滚动更新探活是同一套思想。",
+      "lessonId": "l-docker-compose"
+    },
+    {
+      "id": "q-ch-docker-deploy-3",
+      "stem": "CI workflow 里部署作业为什么挂 `needs: build-push` 且测试步骤在前？",
+      "options": [
+        "纯为可读性，顺序无所谓",
+        "质量门 + 失败短路：测试不过不构建镜像，构建失败不进入部署——CI 的第一职责是把坏代码拦在链路前",
+        "为了节省服务器资源",
+        "GitHub 要求必须这样写"
+      ],
+      "answer": 1,
+      "explanation": "部署链路是「质量关卡串联」：测试 → 构建 → 推送 → 部署，任何一站失败全链停止。把坏代码部署上生产再回滚，成本远高于在 CI 拦住。",
+      "lessonId": "l-docker-ci"
+    },
+    {
+      "id": "q-ch-docker-deploy-4",
+      "stem": "线上出事故需要回滚，镜像 tag 策略哪个设计支持快速回滚？",
+      "options": [
+        "只用 latest tag，重新 push 旧版即可",
+        "版本 tag + git commit sha 双轨——回滚 = 把 compose 的 image tag 切回上一个已知正常的 sha，再 compose up",
+        "不 push，每次在服务器上现场 build",
+        "用时间字符串当 tag 就行"
+      ],
+      "answer": 1,
+      "explanation": "latest 漂移无法锚定版本；sha tag 让每个镜像可追溯到具体提交，回滚动作就是「改一个 tag 引用」。回滚流程要演练过才算数。",
+      "lessonId": "l-docker-ci"
+    },
+    {
+      "id": "q-ch-docker-deploy-5",
+      "stem": "「环境即代码」（Compose + Dockerfile 进仓库）的直接收益是？",
+      "options": [
+        "服务器跑得更快",
+        "新人 clone 后一条 docker compose up 全环境就绪；环境的每次变更可 review 可追溯——告别「装三天环境」与口头交接",
+        "不需要写文档了",
+        "可以不写测试了"
+      ],
+      "answer": 1,
+      "explanation": "环境配置代码化的价值：可复现（谁的环境都一样）、可评审（改动走 PR）、可自动化（CI 直接用）。文档写「怎么配」，代码让「配置本身可执行」。",
+      "lessonId": "l-docker-compose"
+    }
+  ]
+}

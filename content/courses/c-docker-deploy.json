@@ -1,0 +1,22 @@
+{
+  "id": "c-docker-deploy",
+  "domainSlug": "tools",
+  "slug": "docker-deploy",
+  "title": "Docker 与部署实战：从镜像到上线",
+  "summary": "容器化一条龙：镜像与容器心智、Dockerfile 分层缓存与多阶段瘦身、Compose 编排全栈环境、镜像仓库与 CI 自动部署——「在我电脑上是好的」成为历史。",
+  "difficulty": 2,
+  "audience": "做出过可运行项目、想让它真正上线的学习者；后端方向（建议学完任一后端课程后学习）",
+  "prereqs": "任一后端课程（有可容器化的项目即可）；Git 与命令行基础",
+  "chapters": [
+    {
+      "id": "ch-docker-image",
+      "title": "镜像与容器",
+      "lessons": ["l-docker-basics", "l-docker-file"]
+    },
+    {
+      "id": "ch-docker-deploy",
+      "title": "编排与发布",
+      "lessons": ["l-docker-compose", "l-docker-ci"]
+    }
+  ]
+}

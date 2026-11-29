@@ -1,0 +1,73 @@
+{
+  "id": "q-c-docker-deploy",
+  "scopeType": "course",
+  "scopeId": "c-docker-deploy",
+  "title": "课程自测 · Docker 与部署实战",
+  "questions": [
+    {
+      "id": "q-c-docker-deploy-1",
+      "stem": "镜像 vs 容器 vs 卷三者关系，正确的是？",
+      "options": [
+        "容器存数据、镜像存数据、卷存代码",
+        "镜像 = 只读模板（应用+环境），容器 = 镜像的运行实例（一次性），卷 = 独立于容器的持久数据盘",
+        "镜像和容器是同一概念的两个名字",
+        "卷只存在于虚拟机里"
+      ],
+      "answer": 1,
+      "explanation": "「容器一次性、数据用卷」是容器化开发的核心心智：代码与环境固化进镜像，需要留下的数据显式声明到卷。",
+      "lessonId": "l-docker-basics"
+    },
+    {
+      "id": "q-c-docker-deploy-2",
+      "stem": "项目从「单机三服务」发展到「几十台机器自动扩缩容」，Compose 不再够用。该升级到什么、升级的判断依据是？",
+      "options": [
+        "换更大配置的服务器",
+        "Kubernetes——判断依据是「是否需要多机集群、自动扩缩容、声明式滚动发布与自愈」；单机全栈环境 Compose 是甜区",
+        "把 Docker 卸载重装",
+        "多写几个 compose 文件互相启动"
+      ],
+      "answer": 1,
+      "explanation": "Compose 解决单机编排，K8s 解决集群编排（调度/扩缩容/自愈）。工具按规模选型：个人/小团队项目 K8s 是过度工程。",
+      "lessonId": "l-docker-compose"
+    },
+    {
+      "id": "q-c-docker-deploy-3",
+      "stem": "CI 部署链路的完整顺序（正确的质量门设计）是？",
+      "options": [
+        "构建镜像 → 部署 → 跑测试发现问题再回滚",
+        "测试 → 构建镜像 → 推送仓库 → 服务器拉取重启——每一站挂在上一站成功之后，坏代码在第一站就被拦住",
+        "部署 → 测试 → 构建",
+        "并行跑全部步骤"
+      ],
+      "answer": 1,
+      "explanation": "「测试在前、部署在后 + needs 依赖」是 CI 的质量门哲学。部署后的发现成本（用户受影响、回滚折腾）远高于 CI 时刻。",
+      "lessonId": "l-docker-ci"
+    },
+    {
+      "id": "q-c-docker-deploy-4",
+      "stem": "镜像体积从 1.2GB 优化到 90MB，做对了哪些事？",
+      "options": [
+        "压缩了服务器磁盘",
+        "alpine 基础镜像 + 多阶段构建只拷产物 + 生产依赖裁剪（--omit=dev）+ RUN 合并与清理 + .dockerignore 瘦上下文",
+        "把代码注释删了",
+        "换个仓库"
+      ],
+      "answer": 1,
+      "explanation": "体积优化五件套。镜像小的收益链：拉取快 → 部署快 → 攻击面小 → 磁盘省。每条手段都对应一层明确的瘦身逻辑。",
+      "lessonId": "l-docker-file"
+    },
+    {
+      "id": "q-c-docker-deploy-5",
+      "stem": "通读完这门课，「把项目真正上线」需要哪些环节的最小闭环？",
+      "options": [
+        "买服务器 → 手工装环境 → 手工 scp 代码 → 手工启动",
+        "容器化（Dockerfile）→ 环境编排（Compose）→ 镜像仓库（tag 策略）→ CI 自动部署 + 回滚预案——每一环都可复现、可追溯",
+        "代码写完自然会有人部署",
+        "只需要一个域名"
+      ],
+      "answer": 1,
+      "explanation": "上线不是「传上去跑起来」，而是一条可复现链路：环境固化 → 编排声明化 → 制品可追溯 → 发布自动化。手工环节越少，事故越少。",
+      "lessonId": "l-docker-ci"
+    }
+  ]
+}

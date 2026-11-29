@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-docker-image",
+  "scopeType": "chapter",
+  "scopeId": "ch-docker-image",
+  "title": "第 1 章随堂练习 · 镜像与容器",
+  "questions": [
+    {
+      "id": "q-ch-docker-image-1",
+      "stem": "同事说「删了容器重新跑，数据库里的数据没了」。根本原因与正确修法是？",
+      "options": [
+        "Docker 的 bug，重启 Docker Desktop",
+        "数据写在容器可写层里，随容器删除而消失——数据库文件必须挂命名卷（volume），卷的生命周期独立于容器",
+        "镜像版本不对",
+        "端口映射错误"
+      ],
+      "answer": 1,
+      "explanation": "容器是一次性的，可写层数据随 rm 消失。数据持久化三选项：命名卷（数据库首选）、bind mount（开发源码）、匿名挂载（屏蔽宿主目录覆盖）。",
+      "lessonId": "l-docker-basics"
+    },
+    {
+      "id": "q-ch-docker-image-2",
+      "stem": "为什么 Dockerfile 里要「先 COPY package.json → npm ci → 再 COPY 源码」，而不是直接 COPY . . 一步到位？",
+      "options": [
+        "写法习惯，顺序无所谓",
+        "Docker 按「指令+上下文」缓存层：源码变了 COPY . . 失效，但 package.json 没变时 npm ci 层命中缓存——改一行代码不用重装依赖",
+        "COPY 指令一次只能拷一个文件",
+        "为了减小最终镜像体积"
+      ],
+      "answer": 1,
+      "explanation": "层序 = 缓存命中率 = 构建速度。按「变化频率」排序：稳定的基础层在前、易变的源码层在后。顺序错了，每次改码都触发依赖重装。",
+      "lessonId": "l-docker-file"
+    },
+    {
+      "id": "q-ch-docker-image-3",
+      "stem": "多阶段构建里 `COPY --from=build /app/dist ./dist` 的意义是？",
+      "options": [
+        "加速文件复制",
+        "两个阶段文件系统隔离，只把编译产物拷进最终镜像——编译器、devDependencies、源码统统留在构建阶段，镜像从 GB 级瘦到几十 MB",
+        "两个阶段必须共享全部文件",
+        "为了保留源码在镜像里方便调试"
+      ],
+      "answer": 1,
+      "explanation": "多阶段 = 「编译环境」与「运行环境」分离。最终镜像只装运行时需要的东西：体积、拉取速度、攻击面三者同时缩小。",
+      "lessonId": "l-docker-file"
+    },
+    {
+      "id": "q-ch-docker-image-4",
+      "stem": "镜像里发现 .env（含数据库密码）。问题出在哪、怎么修？",
+      "options": [
+        "没问题，镜像本来就包含全部文件",
+        ".dockerignore 没排除 .env——秘密文件一律排除出构建上下文，配置走环境变量注入；已经泄露的密码要立刻更换",
+        "把 .env 内容写进 Dockerfile 的 ENV",
+        "重新 build 一次就好了"
+      ],
+      "answer": 1,
+      "explanation": "镜像会推到仓库、被很多机器拉取——一旦入库视为已泄露。正确姿势：.dockerignore 排除 + 运行时环境变量/平台 secrets 注入 + 更换泄露的密钥。",
+      "lessonId": "l-docker-file"
+    }
+  ]
+}
