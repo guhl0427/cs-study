@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-perf-measure",
+  "scopeType": "chapter",
+  "scopeId": "ch-perf-measure",
+  "title": "第 1 章随堂练习 · 测量先行",
+  "questions": [
+    {
+      "id": "q-ch-perf-measure-1",
+      "stem": "用户抱怨「页面加载时内容跳来跳去，按钮点错好几次」。对应哪个指标？",
+      "options": [
+        "LCP——加载速度",
+        "CLS——布局抖动的量化，修法通常是给图片/广告位声明 width/height 预留空间",
+        "INP——交互延迟",
+        "TTFB——服务器响应"
+      ],
+      "answer": 1,
+      "explanation": "「元素意外移动」就是 Layout Shift。CLS ≤0.1 为好；来源常是无尺寸图片、动态插入的广告位、晚加载的字体——修复从声明尺寸与预占位开始。",
+      "lessonId": "l-perf-metrics"
+    },
+    {
+      "id": "q-ch-perf-measure-2",
+      "stem": "Lighthouse 分数 95 分，但真实用户反馈很慢。最可能的解释是？",
+      "options": [
+        "用户在骗你",
+        "实验室数据是受控环境（你的设备/网络）——真实用户的设备与网络分布要看 RUM（PageSpeed 的「实际性能」p75 数据）",
+        "分数计算有 bug",
+        "Lighthouse 应该跑 10 次取平均"
+      ],
+      "answer": 1,
+      "explanation": "Lab 可定位、RUM 反映真实分布——两个都要看。Core Web Vitals 的官方口径就是 RUM 的 p75 分位，长尾用户才是流失来源。",
+      "lessonId": "l-perf-metrics"
+    },
+    {
+      "id": "q-ch-perf-measure-3",
+      "stem": "LCP 四段归因里「资源发现延迟」长，说明什么、怎么修？",
+      "options": [
+        "服务器太远——换机房",
+        "浏览器太晚才知道要这张图（如 JS 动态注入）——用 preload + fetchpriority 提前发起请求",
+        "图片太大——转 WebP",
+        "主线程太忙——拆任务"
+      ],
+      "answer": 1,
+      "explanation": "LCP 四段：TTFB / 发现延迟 / 下载 / 渲染延迟，各段药方不同。「发现晚」是 preload 的专属战场；「下载慢」才轮到格式与压缩。",
+      "lessonId": "l-perf-metrics"
+    },
+    {
+      "id": "q-ch-perf-measure-4",
+      "stem": "性能优化的正确工作流是？",
+      "options": [
+        "把想到的优化全部做一遍再上线",
+        "测量（三指标+火焰图）→ 归因定位 → 单项修复 → 复测对照 → 记录数据——每个动作都要有测量证据",
+        "直接上 CDN 和更多服务器",
+        "凭经验改代码，相信直觉"
+      ],
+      "answer": 1,
+      "explanation": "「测量先行」是性能工程的第一戒律。无测量的优化不仅可能无效，还可能负优化；复测对照让每条改动都有数据背书。",
+      "lessonId": "l-perf-metrics"
+    }
+  ]
+}

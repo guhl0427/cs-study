@@ -1,0 +1,73 @@
+{
+  "id": "q-c-frontend-perf",
+  "scopeType": "course",
+  "scopeId": "c-frontend-perf",
+  "title": "课程自测 · Web 性能优化实战",
+  "questions": [
+    {
+      "id": "q-c-frontend-perf-1",
+      "stem": "拿到一个「首屏 5 秒」的页面，你的第一步是？",
+      "options": [
+        "直接把图片转 WebP",
+        "测量：Lighthouse + Performance 面板确定 LCP 四段归因与三大指标基线——先知道慢在哪一段再动手",
+        "把所有 JS 加 defer",
+        "升级服务器配置"
+      ],
+      "answer": 1,
+      "explanation": "测量先行：LCP 归因决定药方（TTFB→服务端/CDN；发现→preload；下载→格式压缩；渲染→长任务）。先测量再优化，避免无效功。",
+      "lessonId": "l-perf-metrics"
+    },
+    {
+      "id": "q-c-frontend-perf-2",
+      "stem": "动画从 left: 300px 改成 transform: translateX(300px)，性能提升的原理是？",
+      "options": [
+        "CSS 语法更简洁",
+        "transform/opacity 只走合成层（GPU 平移），不触发 Layout/Paint——把最贵两步从动画路径上摘掉",
+        "transform 有硬件加速魔法关键字",
+        "left 属性被浏览器弃用了"
+      ],
+      "answer": 1,
+      "explanation": "渲染管线代价排序：Layout > Paint > Composite。改几何属性（left/top/width）全管线重跑；transform/opacity 是合成器专属属性，主线程几乎零负担。",
+      "lessonId": "l-perf-render"
+    },
+    {
+      "id": "q-c-frontend-perf-3",
+      "stem": "发版后用户反馈「页面还是旧的」，缓存配置最可能的错误是？",
+      "options": [
+        "静态资源 max-age 设太短",
+        "index.html 被 CDN/浏览器强缓——入口文件必须 no-cache（每次协商），发版更新的引用才会到达用户",
+        "图片没压缩",
+        "bundle 太大"
+      ],
+      "answer": 1,
+      "explanation": "入口被强缓 = 用户拿到的 HTML 永远指向旧 hash 资源。缓存矩阵的灵魂就是「入口新鲜 + 产物 immutable」的分工。",
+      "lessonId": "l-perf-build"
+    },
+    {
+      "id": "q-c-frontend-perf-4",
+      "stem": "字体文件 2MB 导致文字迟迟不显示，最优组合方案是？",
+      "options": [
+        "等浏览器自动优化",
+        "woff2 + unicode-range 子集切片（按需下载几十 KB）+ font-display: swap（文字先用系统字体顶上）",
+        "把字体转成 base64 内联",
+        "删掉所有自定义字体"
+      ],
+      "answer": 1,
+      "explanation": "中文字库大是根本问题（子集化解决「多大」），FOIT 是显示策略问题（swap 解决「何时显示」）。内联 base64 反而把 2MB 塞进阻塞的 HTML。",
+      "lessonId": "l-perf-loading"
+    },
+    {
+      "id": "q-c-frontend-perf-5",
+      "stem": "本课程的「性能工程闭环」可以概括为？",
+      "options": [
+        "装更多插件、开更多缓存",
+        "测量（三指标+火焰图）→ 归因（LCP 四段/长任务/缓存矩阵）→ 修复（每项有证据）→ 复测对照 → 记录沉淀——无测量不优化",
+        "凭面试题清单逐条检查",
+        "等用户投诉再修"
+      ],
+      "answer": 1,
+      "explanation": "整门课的骨架：三个测量工具（Vitals/火焰图/缓存验证）、三个优化战场（资源/渲染/传输）、一条纪律（每个动作对应测量证据）。闭环与记录是方法论核心。",
+      "lessonId": "l-perf-render"
+    }
+  ]
+}

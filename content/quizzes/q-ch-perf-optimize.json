@@ -1,0 +1,86 @@
+{
+  "id": "q-ch-perf-optimize",
+  "scopeType": "chapter",
+  "scopeId": "ch-perf-optimize",
+  "title": "第 2 章随堂练习 · 优化三板斧",
+  "questions": [
+    {
+      "id": "q-ch-perf-optimize-1",
+      "stem": "首屏主图应该用 loading=lazy 还是 fetchpriority=high？",
+      "options": [
+        "lazy——浏览器加载完再显示",
+        "eager + fetchpriority=high（可配合 preload）——首屏 LCP 元素要提前且高优先级；lazy 是给视口外图片的",
+        "两者都用",
+        "都不用，交给浏览器"
+      ],
+      "answer": 1,
+      "explanation": "懒加载用在 LCP 元素上会主动拖慢首屏。「首屏 eager+high、视口外 lazy」是图片加载策略的分界线。",
+      "lessonId": "l-perf-loading"
+    },
+    {
+      "id": "q-ch-perf-optimize-2",
+      "stem": "JS 里读写交错导致每次读 offsetHeight 都强制重新布局（Layout Thrashing）。正确写法是？",
+      "options": [
+        "把代码放进 try-catch",
+        "先批量读完全部几何值，再批量写样式——读写分离让浏览器只 flush 一次布局",
+        "升级浏览器版本",
+        "每个读写之间加 setTimeout"
+      ],
+      "answer": 1,
+      "explanation": "读几何属性会强制 flush 失效布局；写则使其失效。批量读→批量写把 n 次 flush 降为 1 次——与「合并状态更新」的思想同源。",
+      "lessonId": "l-perf-render"
+    },
+    {
+      "id": "q-ch-perf-optimize-3",
+      "stem": "300ms 的巨型 JS 任务导致点击无响应（INP 400ms）。修复手段是？",
+      "options": [
+        "把函数重命名短一点",
+        "拆块 + scheduler.yield 让路——每块 <50ms，块间让排队的输入事件先处理",
+        "把 JS 放 body 底部",
+        "加 will-change"
+      ],
+      "answer": 1,
+      "explanation": "长任务堵住主线程，输入事件只能排队。yield 把大任务切成小块并主动让路——INP 的官方推荐解法（setTimeout 分片是兼容兜底）。",
+      "lessonId": "l-perf-render"
+    },
+    {
+      "id": "q-ch-perf-optimize-4",
+      "stem": "为什么 index.html 要 no-cache 而带 hash 的静态资源可以 immutable 一年？",
+      "options": [
+        "HTML 文件小不值得缓存",
+        "HTML 是入口必须新鲜（引用哪个 hash 由它决定）；hash 文件名内容变名字也变——强缓一年也能保证「更新能到」",
+        "服务器不允许缓存 HTML",
+        "immutable 是 CDN 专用指令"
+      ],
+      "answer": 1,
+      "explanation": "content-hash 文件名把「缓存多久」变成数学问题：内容不变名字不变（强缓命中），内容变名字变（自然失效）。入口 no-cache 保证引用始终最新。",
+      "lessonId": "l-perf-build"
+    },
+    {
+      "id": "q-ch-perf-optimize-5",
+      "stem": "万行列表渲染卡顿，虚拟滚动的核心思想是？",
+      "options": [
+        "用更快的电脑",
+        "只渲染视口内+缓冲区的行（DOM 数量恒定），把「DOM 规模」与「数据规模」解耦",
+        "把列表拆成多个页面",
+        "用 CSS 隐藏不可见行"
+      ],
+      "answer": 1,
+      "explanation": "Style/Layout 的代价随 DOM 数量增长——虚拟化让浏览器只处理可见的 ~30 行。display:none 隐藏不减少节点数量，Style 计算依然全量。",
+      "lessonId": "l-perf-render"
+    },
+    {
+      "id": "q-ch-perf-optimize-6",
+      "stem": "分包策略「按访问路径分而不是按文件类型分」的理由是？",
+      "options": [
+        "文件类型分包更慢",
+        "一次访问路径用到的代码合在一包（一次请求），不同路径的重型代码各自懒加载——首屏只背首屏的代码",
+        "类型分包编译报错",
+        "没有区别，只是偏好"
+      ],
+      "answer": 1,
+      "explanation": "分包目标是「首屏字节最小化」：按类型切（vendor/util/components）会导致任何页面都拉全部包；按路由切配合懒加载才精准。",
+      "lessonId": "l-perf-build"
+    }
+  ]
+}

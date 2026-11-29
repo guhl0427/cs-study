@@ -1,0 +1,22 @@
+{
+  "id": "c-frontend-perf",
+  "domainSlug": "frontend",
+  "slug": "frontend-perf",
+  "title": "Web 性能优化实战",
+  "summary": "测量先行→资源加载→渲染交互→构建与缓存：用 DevTools 与 Core Web Vitals 定位问题，图片/字体/长任务/虚拟列表/HTTP 缓存逐项优化——每个动作都有测量证据。",
+  "difficulty": 3,
+  "audience": "做过完整前端项目（框架级）、想让页面真正快起来的学习者",
+  "prereqs": "前端框架基础（Vue/React 任一）；DevTools 基本使用；建议先读《Web 前端入门》的异步与框架篇",
+  "chapters": [
+    {
+      "id": "ch-perf-measure",
+      "title": "测量先行",
+      "lessons": ["l-perf-metrics"]
+    },
+    {
+      "id": "ch-perf-optimize",
+      "title": "优化三板斧：资源 / 渲染 / 传输",
+      "lessons": ["l-perf-loading", "l-perf-render", "l-perf-build"]
+    }
+  ]
+}
