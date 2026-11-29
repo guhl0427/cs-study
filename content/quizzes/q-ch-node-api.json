@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-node-api",
+  "scopeType": "chapter",
+  "scopeId": "ch-node-api",
+  "title": "第 2 章随堂练习 · Express 与数据",
+  "questions": [
+    {
+      "id": "q-ch-node-api-1",
+      "stem": "POST 请求的 req.body 永远是 undefined，最快的排查方向是？",
+      "options": [
+        "检查 HTTP 方法是不是用错了",
+        "检查是否注册了 app.use(express.json()) 且客户端带了 Content-Type: application/json——请求体解析靠中间件",
+        "重启服务器",
+        "把 POST 改成 GET"
+      ],
+      "answer": 1,
+      "explanation": "Express 不自动解析请求体：json 中间件按 Content-Type 识别并解析进 req.body，两边缺一个 body 就是 undefined——中间件缺失是此类问题的头号原因。",
+      "lessonId": "l-node-express"
+    },
+    {
+      "id": "q-ch-node-api-2",
+      "stem": "自定义中间件里既没有调用 next() 也没有发送响应，会发生什么？",
+      "options": [
+        "自动跳到下一个中间件",
+        "请求被挂起，客户端一直等待直到超时——每个中间件必须二选一：next() 或发响应",
+        "自动返回 200",
+        "触发错误中间件"
+      ],
+      "answer": 1,
+      "explanation": "中间件流水线全靠 next() 推进。写鉴权中间件时「拦截」的形态是直接 res.status(401).json(...) 并 return，不再 next。",
+      "lessonId": "l-node-express"
+    },
+    {
+      "id": "q-ch-node-api-3",
+      "stem": "团队改了 Prisma schema（加了新字段），但本地运行报 Unknown arg 错误，缺的一步是？",
+      "options": [
+        "重启 VSCode",
+        "执行 npx prisma migrate dev——schema 只是声明，迁移才把变更落地成表并重新生成客户端类型",
+        "手动用 SQL 工具给表加列",
+        "删掉 dev.db 重装依赖"
+      ],
+      "answer": 1,
+      "explanation": "schema → migrate dev（生成带版本的迁移 SQL + 更新客户端）是唯一正道。手改数据库会让迁移历史与真实结构脱节，团队协作必炸。",
+      "lessonId": "l-node-data"
+    },
+    {
+      "id": "q-ch-node-api-4",
+      "stem": "登录接口为什么「用户不存在」和「密码错误」要返回同一句「用户名或密码错误」？",
+      "options": [
+        "少写一个 if 分支",
+        "防止攻击者通过差异提示先枚举出有效用户名，再集中爆破对应密码——不给侦察信息",
+        "数据库只支持一个错误消息",
+        "HTTP 规范要求"
+      ],
+      "answer": 1,
+      "explanation": "差异化提示是免费的用户名枚举通道。安全默认值：统一话术 + 相同状态码 401，让外部观察者无法区分失败原因。",
+      "lessonId": "l-node-auth"
+    },
+    {
+      "id": "q-ch-node-api-5",
+      "stem": "关于 JWT 的 payload 部分，正确的理解是？",
+      "options": [
+        "payload 是加密的，只有服务器能读",
+        "payload 只是 Base64 编码可随时解码——它防篡改但不保密，机密信息绝不能放进去",
+        "payload 越大签名越安全",
+        "payload 只能放字符串 id"
+      ],
+      "answer": 1,
+      "explanation": "JWT 三段皆可解码（jwt.io 粘贴即可验证）。签名（第三段）保证内容未被篡改，但不隐藏内容——需要保密的数据永远不放 payload。",
+      "lessonId": "l-node-auth"
+    }
+  ]
+}

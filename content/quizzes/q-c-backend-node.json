@@ -1,0 +1,73 @@
+{
+  "id": "q-c-backend-node",
+  "scopeType": "course",
+  "scopeId": "c-backend-node",
+  "title": "课程自测 · Node.js 后端入门",
+  "questions": [
+    {
+      "id": "q-c-backend-node-1",
+      "stem": "从裸 http 到 Express 中间件，再到「路由薄、服务厚」——这条演进的主线是什么？",
+      "options": [
+        "代码行数越写越多",
+        "关注点分离：请求生命周期每一段（解析/鉴权/业务/错误）都有明确归属与边界，可测试可替换",
+        "运行速度逐步提升",
+        "为了兼容更多 HTTP 方法"
+      ],
+      "answer": 1,
+      "explanation": "中间件解决「请求生命周期」的结构化，分层解决「业务与 I/O」的边界——两个层面的分离都指向同一目标：逻辑可独立测试与复用。",
+      "lessonId": "l-node-quality"
+    },
+    {
+      "id": "q-c-backend-node-2",
+      "stem": "受保护接口的 DELETE 路由里，查询条件只写了 `where: { id }` 没带 userId，会产生什么漏洞？",
+      "options": [
+        "删除会变慢",
+        "水平越权：任何登录用户拿到别人的资源 id 就能改/删——所有写操作的查询条件必须带身份过滤",
+        "数据库会自动阻止",
+        "没有问题，JWT 已经保证安全"
+      ],
+      "answer": 1,
+      "explanation": "JWT 验证只回答「你是谁」，不回答「这资源是不是你的」。授权（能做什么）与鉴权（是谁）是两层，缺一层就是越权漏洞。",
+      "lessonId": "l-node-auth"
+    },
+    {
+      "id": "q-c-backend-node-3",
+      "stem": "服务重启后用户列表数据还在，但重启前刚插入的一条不见了——最可能的原因是？",
+      "options": [
+        "数据库磁盘坏了",
+        "那条数据还写在内存数组里（部分路由没迁移到 Prisma），重启即丢——持久化的定义就是「重启后依然存在」",
+        "网络抖动",
+        "Prisma 客户端缓存问题"
+      ],
+      "answer": 1,
+      "explanation": "「重启后依然存在」是持久化的试金石。混合内存/数据库两种存储的过渡期最容易出这种 bug——迁移数据库时整体替换，不要半途混用。",
+      "lessonId": "l-node-data"
+    },
+    {
+      "id": "q-c-backend-node-4",
+      "stem": "新同事 clone 项目后 npm install 成功，启动却报缺 JWT_SECRET。项目里缺了什么？",
+      "options": [
+        "README 太短",
+        ".env.example 模板（.env 本身被 gitignore 不入库，同事照模板补本地配置）——秘密不入库与开箱可跑的平衡",
+        "node_modules 太大",
+        "package-lock.json"
+      ],
+      "answer": 1,
+      "explanation": "配置纪律三件套：.env gitignore、.env.example 提交并同步、config 启动校验 fail fast。三者齐了，新环境 5 分钟内可跑。",
+      "lessonId": "l-node-quality"
+    },
+    {
+      "id": "q-c-backend-node-5",
+      "stem": "判断业务适不适合 Node 服务端，最核心的两个问题是？",
+      "options": [
+        "是否流行、社区是否活跃",
+        "I/O 密集还是 CPU 密集、团队是否已有 JS 技术栈——事件循环擅长高并发 I/O，CPU 密集任务会阻塞一切请求",
+        "Windows 还是 Linux",
+        "数据库用 SQL 还是 NoSQL"
+      ],
+      "answer": 1,
+      "explanation": "单线程事件循环的适用边界决定了 Node 的甜区：Web API/网关/实时推送这类 I/O 密集场景；转码/大数据计算这类 CPU 密集任务应交给其他语言或 Worker Threads。",
+      "lessonId": "l-node-runtime"
+    }
+  ]
+}

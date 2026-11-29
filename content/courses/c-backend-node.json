@@ -1,0 +1,27 @@
+{
+  "id": "c-backend-node",
+  "domainSlug": "backend",
+  "slug": "backend-node",
+  "title": "Node.js 后端入门：Express 实战",
+  "summary": "用你已会的 JavaScript 走通服务端：事件循环与模块系统、Express 中间件流水线、Prisma 数据持久化、JWT 鉴权，最后按工程纪律分层收尾——一个能部署的待办 API。",
+  "difficulty": 2,
+  "audience": "有 JS/TS 基础（前端方向学习者）想打通后端；想补全全栈能力的学习者",
+  "prereqs": "JavaScript 基础（异步与 Promise 必须掌握）；建议先读《后端入门》的 REST 与鉴权概念篇",
+  "chapters": [
+    {
+      "id": "ch-node-start",
+      "title": "运行时与第一个服务",
+      "lessons": ["l-node-runtime"]
+    },
+    {
+      "id": "ch-node-api",
+      "title": "Express 与数据：从内存版到数据库",
+      "lessons": ["l-node-express", "l-node-data", "l-node-auth"]
+    },
+    {
+      "id": "ch-node-quality",
+      "title": "工程化与收尾",
+      "lessons": ["l-node-quality"]
+    }
+  ]
+}

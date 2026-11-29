@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-node-quality",
+  "scopeType": "chapter",
+  "scopeId": "ch-node-quality",
+  "title": "第 3 章随堂练习 · 工程化与收尾",
+  "questions": [
+    {
+      "id": "q-ch-node-quality-1",
+      "stem": "把业务校验和 Prisma 查询抽到 services 层之后，路由层函数应该长什么样？",
+      "options": [
+        "路由里继续写完整逻辑，services 只是摆样子",
+        "路由只做「翻译」：解析参数 → 调服务层函数 → try/catch 后 next(e) 交给错误中间件",
+        "路由直接返回 prisma 查询的 Promise 对象",
+        "把 try/catch 省掉，让异常直接崩溃"
+      ],
+      "answer": 1,
+      "explanation": "「路由薄、服务厚」：HTTP 解析与响应格式化在路由，业务规则在服务。服务层不认识 HTTP，才能被 CLI/测试直接复用——与前端「组件薄、hooks 厚」同源。",
+      "lessonId": "l-node-quality"
+    },
+    {
+      "id": "q-ch-node-quality-2",
+      "stem": "错误中间件里 `if (err.status) return res.status(err.status).json(...)` 这一行的作用是？",
+      "options": [
+        "给所有错误统一 500 状态码",
+        "识别服务层抛出的「带状态码的业务错误」（如 ValidationError 400），与未知错误（500 + 记录堆栈）分流",
+        "防止端口冲突",
+        "把错误写入数据库"
+      ],
+      "answer": 1,
+      "explanation": "错误分流的分层设计：业务校验错误带 status 出站给客户端；未知错误记 stderr 细节、对外只给通用话术——对内记细节、对外给话术。",
+      "lessonId": "l-node-quality"
+    },
+    {
+      "id": "q-ch-node-quality-3",
+      "stem": "为什么访问日志要输出 JSON 结构化（而不是拼接字符串）？",
+      "options": [
+        "JSON 文件体积更小",
+        "字段可检索可聚合：grep 精确过滤、日志平台按 status/ms/userId 统计——排障从「猜」变成「查」",
+        "JSON 是唯一合法的日志格式",
+        "console.log 不支持字符串"
+      ],
+      "answer": 1,
+      "explanation": "结构化日志让「哪些请求超 200ms、谁触发了 500」在 30 秒内可答。等级（info/error）分流 stdout/stderr 是进程管理器识别的基础。",
+      "lessonId": "l-node-quality"
+    },
+    {
+      "id": "q-ch-node-quality-4",
+      "stem": "关于优雅关闭（SIGTERM 处理），正确的作用是？",
+      "options": [
+        "让服务器永远不会崩溃",
+        "收到终止信号后停止接新请求、处理完在途请求并断开数据库连接再退出——零停机发布的前提",
+        "清理浏览器缓存",
+        "自动保存用户数据到本地"
+      ],
+      "answer": 1,
+      "explanation": "部署滚动更新时平台发 SIGTERM。不处理 = 在途请求被掐断、用户收到半途 502；优雅关闭是服务端基本礼貌，配合健康检查端点构成发布契约。",
+      "lessonId": "l-node-quality"
+    }
+  ]
+}

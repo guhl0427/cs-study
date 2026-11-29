@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-node-start",
+  "scopeType": "chapter",
+  "scopeId": "ch-node-start",
+  "title": "第 1 章随堂练习 · 运行时与第一个服务",
+  "questions": [
+    {
+      "id": "q-ch-node-start-1",
+      "stem": "Node 是单线程的，为什么还能同时处理成百上千个请求？",
+      "options": [
+        "其实偷偷开了很多个 JS 线程",
+        "事件循环非阻塞 I/O：读库/读文件这类慢活委托给底层，JS 线程不等结果而是处理下一个请求",
+        "单线程只是宣传说法，实际靠多进程",
+        "请求会自动排队，一次只处理一个"
+      ],
+      "answer": 1,
+      "explanation": "单线程事件循环只做分发与执行回调，I/O 非阻塞委托底层——类比服务员不站在厨房等菜。代价：CPU 密集的 JS 代码会堵住整个事件循环。",
+      "lessonId": "l-node-runtime"
+    },
+    {
+      "id": "q-ch-node-start-2",
+      "stem": "代码里写了 `import fs from 'node:fs'`，运行时报 require is not defined 或模块找不到，最可能的原因是？",
+      "options": [
+        "fs 是浏览器没有的模块",
+        "package.json 没有声明 \"type\": \"module\"——项目默认按 CommonJS 解析，ESM 语法不被识别",
+        "Node 版本太新",
+        "fs 必须用 require 引入，ESM 不支持内置模块"
+      ],
+      "answer": 1,
+      "explanation": "Node 默认 CJS。启用 ESM 需 package.json 加 \"type\": \"module\"（或 .mjs 后缀）。另外 ESM 相对导入必须写全 .js 扩展名，这是第二个高频坑。",
+      "lessonId": "l-node-runtime"
+    },
+    {
+      "id": "q-ch-node-start-3",
+      "stem": "部署到云平台后服务起不来，本地却一切正常，最先检查什么？",
+      "options": [
+        "重装 node_modules",
+        "端口是否写死 3000——平台通常通过 process.env.PORT 注入端口，代码应读环境变量并提供本地默认值",
+        "把代码复制一份再部署",
+        "Node 版本不如本地新"
+      ],
+      "answer": 1,
+      "explanation": "const port = process.env.PORT ?? 3000 是标准写法：云平台注入端口与配置，代码一套、环境各异——这就是「配置与代码分离」的最小实践。",
+      "lessonId": "l-node-runtime"
+    },
+    {
+      "id": "q-ch-node-start-4",
+      "stem": "裸 http 模块与 Express 的关系，下列说法最准确的是？",
+      "options": [
+        "Express 是 http 模块的替代品，两者互不相干",
+        "Express 建立在 http 之上：路由分发、中间件流水线、请求体解析都是它补上的结构化封装",
+        "裸 http 不能处理 POST 请求",
+        "Express 只能配合数据库使用"
+      ],
+      "answer": 1,
+      "explanation": "理解裸写的痛点（路由 if 拼、手工收流、无错误出口）才知道 Express 的每个中间件在替你做什么——框架不是魔法，是结构化封装。",
+      "lessonId": "l-node-runtime"
+    }
+  ]
+}
