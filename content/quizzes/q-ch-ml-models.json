@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-ml-models",
+  "scopeType": "chapter",
+  "scopeId": "ch-ml-models",
+  "title": "第 2 章随堂练习 · 模型与完整项目",
+  "questions": [
+    {
+      "id": "q-ch-ml-models-1",
+      "stem": "随机森林与 GBDT 的集成哲学差异是？",
+      "options": [
+        "没有差异，只是树的数量不同",
+        "森林 = Bagging 并行投票（降方差：树间随机性大，平均掉噪声）；GBDT = Boosting 串行纠错（降偏差：每棵新树拟合前面的残差）",
+        "森林用于分类、GBDT 只用于回归",
+        "GBDT 是随机森林的并行加速版"
+      ],
+      "answer": 1,
+      "explanation": "两种哲学对应两种诊断：方差大（分数不稳定）→ Bagging；偏差大（训练分数都低）→ Boosting。这也是两者深度参数差异的根源（森林深树、GBDT 浅树）。",
+      "lessonId": "l-ml-trees"
+    },
+    {
+      "id": "q-ch-ml-models-2",
+      "stem": "GBDT 的 max_depth 通常 3~6，而随机森林可以 12+。为什么？",
+      "options": [
+        "GBDT 内存不够",
+        "GBDT 靠「多棵浅树叠加纠错」工作，深树单棵过拟合 + 残差放大噪声；森林单树可以深，靠集成平均控制",
+        "GBDT 只支持小数据",
+        "没有区别，随便设"
+      ],
+      "answer": 1,
+      "explanation": "森林：每棵树独立学习（深而各有偏见，投票抵消）；GBDT：接力学习残差（浅而专注，叠加逼近）。深度参数跟着集成机制走。",
+      "lessonId": "l-ml-trees"
+    },
+    {
+      "id": "q-ch-ml-models-3",
+      "stem": "调参过程中发现「顺手用测试集分数挑一下模型也行吧」，这违反了什么纪律？",
+      "options": [
+        "违反了「测试集只碰一次」——测试集参与选型就变成了验证集，分数虚高、上线失效",
+        "没违反任何纪律",
+        "只是浪费时间",
+        "违反了交叉验证的使用次数限制"
+      ],
+      "answer": 0,
+      "explanation": "三划分纪律：训练学参数、验证做选型（或交叉验证）、测试只碰一次。测试集被反复使用后，它的分数不再代表线上表现——信息已泄漏进决策。",
+      "lessonId": "l-ml-project"
+    },
+    {
+      "id": "q-ch-ml-models-4",
+      "stem": "交付模型时 joblib.dump 应该序列化什么？",
+      "options": [
+        "只序列化最终的分类器（clf）",
+        "整条 Pipeline（含全部预处理与自定义 Transformer）——使用方喂原始数据即可复现全部加工",
+        "序列化训练数据集",
+        "序列化交叉验证分数"
+      ],
+      "answer": 1,
+      "explanation": "「交付裸模型不交付管道」= 使用方无法复现预处理 = 模型事实上不可用。整条管道序列化后，predict.py 接原始 CSV 直接出结果。",
+      "lessonId": "l-ml-project"
+    },
+    {
+      "id": "q-ch-ml-models-5",
+      "stem": "「实验记录表」在 ML 项目里的作用最接近软件工程里的什么？",
+      "options": [
+        "代码格式化配置",
+        "git log / CHANGELOG——记录每次改动的动机、结果与结论，让「0.82 是怎么来的」可追溯可复现",
+        "单元测试",
+        "CI 配置"
+      ],
+      "answer": 1,
+      "explanation": "ML 项目的「迭代历史」不在 git diff 里（实验是跑出来的），而在记录表里。没有它，模型改进无从审计、结论无从复现。",
+      "lessonId": "l-ml-project"
+    }
+  ]
+}

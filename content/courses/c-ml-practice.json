@@ -1,0 +1,22 @@
+{
+  "id": "c-ml-practice",
+  "domainSlug": "ai-data",
+  "slug": "ml-practice",
+  "title": "机器学习进阶：从跑通到做好",
+  "summary": "在 AI 入门课「跑通模型」之上：特征工程四件套、诚实评估（accuracy 会骗人）、树模型三军团调参、泰坦尼克完整项目——四个环节全部用实验数据说话。",
+  "difficulty": 3,
+  "audience": "学完《AI 与数据入门》（会用 sklearn 跑通模型）、想把模型做好的学习者",
+  "prereqs": "Python + pandas 基础；《AI 与数据入门》的 NumPy/pandas 与 scikit-learn 两篇",
+  "chapters": [
+    {
+      "id": "ch-ml-foundation",
+      "title": "特征与评估",
+      "lessons": ["l-ml-features", "l-ml-eval"]
+    },
+    {
+      "id": "ch-ml-models",
+      "title": "模型与完整项目",
+      "lessons": ["l-ml-trees", "l-ml-project"]
+    }
+  ]
+}

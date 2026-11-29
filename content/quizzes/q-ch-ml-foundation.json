@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-ml-foundation",
+  "scopeType": "chapter",
+  "scopeId": "ch-ml-foundation",
+  "title": "第 1 章随堂练习 · 特征与评估",
+  "questions": [
+    {
+      "id": "q-ch-ml-foundation-1",
+      "stem": "银行风控数据里「收入」列 30% 缺失，且缺失客户违约率显著偏高。正确的处理是？",
+      "options": [
+        "直接 dropna 删掉缺失行",
+        "填充 + 加「是否缺失」标记列——这是 MNAR（缺失本身有信号），把信号写进特征",
+        "全部填 0",
+        "删掉整个收入列"
+      ],
+      "answer": 1,
+      "explanation": "缺失机制分三种：MCAR 随机、MAR 依赖其他列、MNAR 缺失即信号。风控场景的收入缺失常与违约相关——标记列让模型学到这个信号。",
+      "lessonId": "l-ml-features"
+    },
+    {
+      "id": "q-ch-ml-foundation-2",
+      "stem": "StandardScaler 的 fit 应该在哪个数据集上做？",
+      "options": [
+        "全量数据（训练+测试一起统计，更准）",
+        "只在训练集上 fit，测试集只 transform——全局统计会把测试集信息泄漏进训练",
+        "只在测试集上",
+        "无所谓，缩放不参与训练"
+      ],
+      "answer": 1,
+      "explanation": "数据泄漏第一课：预处理统计量只能来自训练集。sklearn Pipeline 的价值就是把 fit/transform 的边界固化成代码，杜绝手滑。",
+      "lessonId": "l-ml-features"
+    },
+    {
+      "id": "q-ch-ml-foundation-3",
+      "stem": "欺诈检测数据集 1% 正类：模型全预测「不欺诈」得到 99% accuracy。这个模型的价值是？",
+      "options": [
+        "很好，99% 的准确率",
+        "零价值——accuracy 在不平衡数据上会骗人；要看少数类的精确率/召回率或 PR-AUC",
+        "取决于训练时间",
+        "需要更多数据判断"
+      ],
+      "answer": 1,
+      "explanation": "评估的第一课：类别不平衡时 accuracy 失真。正确姿势：classification_report 看少数类、PR-AUC 代替 accuracy、必要时 class_weight='balanced'。",
+      "lessonId": "l-ml-eval"
+    },
+    {
+      "id": "q-ch-ml-foundation-4",
+      "stem": "癌症筛查模型漏报（病人没检出）代价远大于误报。阈值策略应该？",
+      "options": [
+        "保持默认 0.5",
+        "调低阈值（如按漏报/误报代价函数算出 0.3）——宁可多误报也要少漏报，阈值由业务代价决定",
+        "调高阈值",
+        "阈值是模型自动学的，不用管"
+      ],
+      "answer": 1,
+      "explanation": "模型输出概率，阈值把概率变成决策。代价不对称时 0.5 几乎必错：期望损失 = FN×漏报代价 + FP×误报代价，对候选阈值算总损失取最小。",
+      "lessonId": "l-ml-eval"
+    },
+    {
+      "id": "q-ch-ml-foundation-5",
+      "stem": "交叉验证报「PR-AUC 0.71 ± 0.015」与另一个模型「0.71 ± 0.08」，选哪个？",
+      "options": [
+        "随便，均值一样",
+        "选方差小的——±0.08 说明分数极不稳定（可能对数据划分敏感/过拟合某折），均值相同的前提下稳定性优先",
+        "选方差大的，说明模型有弹性",
+        "两者都不能用"
+      ],
+      "answer": 1,
+      "explanation": "均值±标准差要一起读：方差大 = 估计不可信 = 上线后表现不可预测。这也是交叉验证相对单次划分的核心价值。",
+      "lessonId": "l-ml-eval"
+    }
+  ]
+}
