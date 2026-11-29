@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-rust-project",
+  "scopeType": "chapter",
+  "scopeId": "ch-rust-project",
+  "title": "第 3 章随堂练习 · 综合实战",
+  "questions": [
+    {
+      "id": "q-ch-rust-project-1",
+      "stem": "todo 项目为什么把核心逻辑放进 lib.rs、把参数解析和打印留在 main.rs？",
+      "options": [
+        "Rust 编译器强制要求 main.rs 不超过 50 行",
+        "核心逻辑不依赖 stdin/stdout 就能用 cargo test 无头测试，这是「薄入口、厚逻辑」的工程纪律",
+        "lib.rs 编译速度更快",
+        "只是代码风格偏好，对测试没影响"
+      ],
+      "answer": 1,
+      "explanation": "逻辑与 I/O 分离后，render/add/toggle 等纯函数可以断言输入输出。这与前端「hooks 抽副作用、组件抽渲染」同源——可测试性是拆分的直接动机。",
+      "lessonId": "l-rust-project"
+    },
+    {
+      "id": "q-ch-rust-project-2",
+      "stem": "待办删除后新增条目，id 分配用 `todos.len() + 1` 会出现什么问题？",
+      "options": [
+        "id 会溢出",
+        "新 id 可能与已有条目撞车——例如 [1,2,3] 删掉 3 后 len=2，下一条分配 3 与现存条目冲突",
+        "len() 很慢，性能问题",
+        "没有问题，这是标准做法"
+      ],
+      "answer": 1,
+      "explanation": "len 不是单调递增的。用「当前最大 id + 1」（max().unwrap_or(0) + 1）保证 id 只增不减不重复。",
+      "lessonId": "l-rust-project"
+    },
+    {
+      "id": "q-ch-rust-project-3",
+      "stem": "`for t in todos`（不带 &）遍历一个 Vec 后再使用该 Vec，会发生什么？",
+      "options": [
+        "正常使用，for 循环不会影响所有权",
+        "编译报 E0382：循环按值取出元素发生了移动，整个 Vec 的所有权被吞掉",
+        "只会遍历到一半停下",
+        "自动变成遍历副本"
+      ],
+      "answer": 1,
+      "explanation": "Vec 拥有元素，不带 & 的 for 是移动遍历。遍历不改用 `&todos`（借用），需要修改元素用 `iter_mut()`。",
+      "lessonId": "l-rust-project"
+    },
+    {
+      "id": "q-ch-rust-project-4",
+      "stem": "CLI 程序「命令用错」时正确的输出姿势是？",
+      "options": [
+        "println! 打到 stdout，退出码 0",
+        "eprintln! 打到 stderr 并 process::exit(1)——错误信息与正常输出分流、非零退出码便于脚本判断",
+        "panic! 崩溃并打印堆栈",
+        "弹窗提示用户"
+      ],
+      "answer": 1,
+      "explanation": "stdout 承载正常结果，stderr 承载错误诊断，退出码是 shell 脚本世界的契约——三者分流是 CLI 工具的基本礼仪。",
+      "lessonId": "l-rust-project"
+    }
+  ]
+}

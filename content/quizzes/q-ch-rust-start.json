@@ -1,0 +1,60 @@
+{
+  "id": "q-ch-rust-start",
+  "scopeType": "chapter",
+  "scopeId": "ch-rust-start",
+  "title": "第 1 章随堂练习 · 上手与工具链",
+  "questions": [
+    {
+      "id": "q-ch-rust-start-1",
+      "stem": "写完一段代码想快速确认「能不能通过编译」，不想等完整编译产物生成，应该用哪条命令？",
+      "options": [
+        "cargo run",
+        "cargo check——只做类型检查不生成二进制，是「写一段验一段」的最快验证方式",
+        "cargo build --release",
+        "rustc main.rs 手工编译"
+      ],
+      "answer": 1,
+      "explanation": "Rust 编译比解释型语言慢，cargo check 专门用于快速验证编译正确性；确认无误再 cargo run 看运行结果。",
+      "lessonId": "l-rust-start"
+    },
+    {
+      "id": "q-ch-rust-start-2",
+      "stem": "`let x = 5; x = 6;` 编译报 E0384，正确的修法是？",
+      "options": [
+        "在赋值前加一行 `x = x;` 解除不可变限制",
+        "声明时写 `let mut x = 5;`——Rust 变量默认不可变，要改必须显式声明可变",
+        "改用 `const x = 5;`",
+        "这是编译器 bug，换版本就好了"
+      ],
+      "answer": 1,
+      "explanation": "默认不可变是 Rust 的特性而非缺陷：可变性成为代码里的显式信号，读者一眼知道这个值会不会变。",
+      "lessonId": "l-rust-start"
+    },
+    {
+      "id": "q-ch-rust-start-3",
+      "stem": "猜数字游戏里 `match guess.trim().parse()` 为什么要处理 Err 分支而不是直接 .unwrap()？",
+      "options": [
+        "unwrap 只能在测试里用",
+        "trim 和 parse 不能连用",
+        "用户输入可能不是数字——unwrap 遇到解析失败会直接 panic，match 接住 Err 分支可以提示重试",
+        "match 比 unwrap 性能高很多"
+      ],
+      "answer": 2,
+      "explanation": "外部输入永远可能失败。unwrap 把可预期失败变成程序崩溃；match 处理 Err 分支（提示重试 continue）才是交互程序的正确姿势。",
+      "lessonId": "l-rust-start"
+    },
+    {
+      "id": "q-ch-rust-start-4",
+      "stem": "关于 `cargo add rand` 引入依赖，下列说法正确的是？",
+      "options": [
+        "依赖会被下载到项目根目录的 node_modules 式文件夹里",
+        "rand = \"0.8\" 表示只允许精确的 0.8.0 版本，任何升级都要手动改",
+        "Cargo.lock 记录实际锁定版本，应当提交进仓库保证团队构建可复现",
+        "依赖只能通过复制源码文件引入"
+      ],
+      "answer": 2,
+      "explanation": "依赖源码编译进产物，没有运行时依赖目录；\"0.8\" 是语义化版本允 许 0.8.x 自动升级；Cargo.lock 锁定精确版本并提交——与 pnpm-lock.yaml 同一思路。",
+      "lessonId": "l-rust-start"
+    }
+  ]
+}

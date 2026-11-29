@@ -1,0 +1,73 @@
+{
+  "id": "q-ch-rust-core",
+  "scopeType": "chapter",
+  "scopeId": "ch-rust-core",
+  "title": "第 2 章随堂练习 · 语言核心",
+  "questions": [
+    {
+      "id": "q-ch-rust-core-1",
+      "stem": "同事写了 `let s2 = s1;` 之后还能用 s1，为什么你的同款代码却报 E0382？",
+      "options": [
+        "同事用的是支持复制的类型（如 i32 等实现 Copy 的类型），而 String 的赋值是移动所有权",
+        "编译器版本不同",
+        "s1 必须声明为 mut",
+        "应该改成 let s2 = &s1; 才对，其他写法都错"
+      ],
+      "answer": 0,
+      "explanation": "整数等栈上小值是 Copy 语义，赋值自动复制；String 持有堆内存，默认移动所有权避免双重释放。两种行为都是编译期规则，与版本无关。",
+      "lessonId": "l-rust-ownership"
+    },
+    {
+      "id": "q-ch-rust-core-2",
+      "stem": "函数参数类型从 `String` 改成 `&str`，最大的收益是？",
+      "options": [
+        "运行速度大幅提升",
+        "调用方既能传 String 也能传字符串字面量，不必交出所有权或额外 clone",
+        "函数内部就能修改字符串内容了",
+        "可以省掉 return 语句"
+      ],
+      "answer": 1,
+      "explanation": "「存 String、传 &str」是标准姿势：参数用借用视图，所有权留在调用方，字面量与 String 通吃——API 更灵活也零复制成本。",
+      "lessonId": "l-rust-ownership"
+    },
+    {
+      "id": "q-ch-rust-core-3",
+      "stem": "在 Rust 里「查询一个 id 可能找不到」最合适的返回类型是？",
+      "options": [
+        "返回 null，调用方判断",
+        "返回 Option<&Todo>——Some(引用) 表示找到，None 表示没有，编译器强迫调用方处理两种情况",
+        "返回空引用并在文档里注明",
+        "panic! 提示 id 不存在"
+      ],
+      "answer": 1,
+      "explanation": "Rust 没有 null：「可能没有值」由 Option 建模，match/if let/unwrap_or 消费。null 的运行时崩溃被编译期穷尽检查根除。",
+      "lessonId": "l-rust-structs"
+    },
+    {
+      "id": "q-ch-rust-core-4",
+      "stem": "match 处理枚举时用 `_ => {}` 兜底了所有其他变体，半年后新增一个变体会发生什么？",
+      "options": [
+        "编译器报错提醒所有 `_` 的 match 更新",
+        "新变体静默落入 `_` 分支，处理逻辑可能被悄悄跳过——这正是能枚举就别用 `_` 的原因",
+        "程序在运行时崩溃并指出漏了新变体",
+        "新变体自动生成默认处理逻辑"
+      ],
+      "answer": 1,
+      "explanation": "穷尽性检查只保证「每个变体都被覆盖」，_ 兜底让新变体静默通过。逐个写全变体，新增时编译器才会在每个处理点报 E0004 提醒你。",
+      "lessonId": "l-rust-structs"
+    },
+    {
+      "id": "q-ch-rust-core-5",
+      "stem": "函数 A 返回 `Result<(), String>`，函数 B 调用 A 后想「失败就把自己也标记为失败」，最简洁的写法是？",
+      "options": [
+        "match A() { Ok(_) => (), Err(e) => panic!(e) }",
+        "在 B 里用 `A()?;`——? 遇到 Err 直接把错误作为 B 的返回值上抛，Ok 则拆包继续",
+        "用 try...catch 包住 A 的调用",
+        "把 B 的返回类型改成 ()，错误全局变量记录"
+      ],
+      "answer": 1,
+      "explanation": "? 是错误上抛运算符：失败沿调用链逐层冒泡直到有人真正处理，且每个可能失败的调用点都有显式 ?——异常的传播能力加上可见的控制流。B 的返回类型也必须是 Result。",
+      "lessonId": "l-rust-errors"
+    }
+  ]
+}

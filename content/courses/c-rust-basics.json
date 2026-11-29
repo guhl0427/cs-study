@@ -1,0 +1,27 @@
+{
+  "id": "c-rust-basics",
+  "domainSlug": "languages",
+  "slug": "rust-basics",
+  "title": "Rust 入门：从所有权到命令行项目",
+  "summary": "为「第二门语言」准备的 Rust 起点：Cargo 工作流、所有权与借用、枚举建模、Result 错误处理，最后交付一个带测试的 JSON 持久化 todo CLI。",
+  "difficulty": 3,
+  "audience": "已有一门语言基础（JS/Python/C 任一）、想理解内存安全与类型系统深度的学习者",
+  "prereqs": "任一门编程语言的入门基础（变量、函数、控制流）；不需要 C 的内存管理经验",
+  "chapters": [
+    {
+      "id": "ch-rust-start",
+      "title": "上手与工具链",
+      "lessons": ["l-rust-start"]
+    },
+    {
+      "id": "ch-rust-core",
+      "title": "语言核心：所有权与类型建模",
+      "lessons": ["l-rust-ownership", "l-rust-structs", "l-rust-errors"]
+    },
+    {
+      "id": "ch-rust-project",
+      "title": "综合实战",
+      "lessons": ["l-rust-project"]
+    }
+  ]
+}

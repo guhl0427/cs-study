@@ -1,0 +1,73 @@
+{
+  "id": "q-c-rust-basics",
+  "scopeType": "course",
+  "scopeId": "c-rust-basics",
+  "title": "课程自测 · Rust 入门",
+  "questions": [
+    {
+      "id": "q-c-rust-basics-1",
+      "stem": "读到一个报错：`cannot borrow `scores` as mutable because it is also borrowed as immutable`。这描述的是所有权系统的哪条规则？",
+      "options": [
+        "每个值有且只有一个所有者",
+        "同一时刻要么多个只读借用、要么一个可变借用——两者不能并存，这是数据竞争的编译期防线",
+        "变量默认不可变",
+        "match 必须穷尽所有分支"
+      ],
+      "answer": 1,
+      "explanation": "E0502 对应借用规则核心约束：只读借用活着时不能借可变引用。想想并发下「一边读一边写」会发生什么——编译器把这类事故直接拦在编译期。",
+      "lessonId": "l-rust-ownership"
+    },
+    {
+      "id": "q-c-rust-basics-2",
+      "stem": "要给自定义 struct 打印调试信息（{:?}）并支持 == 比较，需要做什么？",
+      "options": [
+        "手写两个函数，别无他法",
+        "加 `#[derive(Debug, PartialEq)]`——编译期自动生成实现，Clone 同理按需追加",
+        "把 struct 改成 class",
+        "升级 Rust 版本自动获得"
+      ],
+      "answer": 1,
+      "explanation": "derive 宏按需解锁常用能力：Debug 打印、Clone 深拷贝、PartialEq 相等比较。新手期默认挂 #[derive(Debug, Clone, PartialEq)] 很实用。",
+      "lessonId": "l-rust-structs"
+    },
+    {
+      "id": "q-c-rust-basics-3",
+      "stem": "一个函数要从文件读配置再解析每一行，「读文件失败」和「某行解析失败」分别应该用什么类型表达？",
+      "options": [
+        "都用 panic!，崩溃最简单",
+        "都用 String 错误码返回",
+        "读文件用 Result（io::Error，可能失败要说明原因），行解析也用 Result（枚举错误携带行号上下文）——错误类型讲哪里坏、错误策略讲怎么办",
+        "读文件用 Option，解析用 bool"
+      ],
+      "answer": 2,
+      "explanation": "可预期失败统一用 Result，错误枚举变体携带上下文（行号/原始值）让排障有据可依；「跳过坏行」还是「整体失败」是调用方的业务策略，与错误类型分层设计。",
+      "lessonId": "l-rust-errors"
+    },
+    {
+      "id": "q-c-rust-basics-4",
+      "stem": "todo CLI 的 JSON 数据文件第一次运行时不存在，`load` 应该怎么处理最合理？",
+      "options": [
+        "panic 提示用户先创建文件",
+        "返回 Err 让 main 崩溃",
+        "把 NotFound 当作空列表返回——首次运行即正常使用；其他 IO 错误照常上抛",
+        "自动创建一个空目录"
+      ],
+      "answer": 2,
+      "explanation": "「文件不存在」在首次运行是正常路径而非错误：match e.kind() 区分 NotFound（返回空 Vec）与其他 IO 错误，把「正常的新开始」与「真故障」分开处理。",
+      "lessonId": "l-rust-project"
+    },
+    {
+      "id": "q-c-rust-basics-5",
+      "stem": "相比手动 malloc/free 或垃圾回收，Rust 所有权系统最核心的权衡是什么？",
+      "options": [
+        "代码量更少",
+        "没有任何代价",
+        "把内存安全从运行时挪到编译期：零运行时开销 + 免 GC，代价是学习曲线与「和借用检查器搏斗」",
+        "只能写单线程程序"
+      ],
+      "answer": 2,
+      "explanation": "所有权规则在编译期检查，运行时零开销；borrow checker 严格导致上手期报错频繁，但换来整类内存事故（悬垂指针/双重释放/数据竞争）的编译期根除。",
+      "lessonId": "l-rust-ownership"
+    }
+  ]
+}
