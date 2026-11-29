@@ -1,0 +1,86 @@
+{
+  "id": "q-ch-algo-skills",
+  "scopeType": "chapter",
+  "scopeId": "ch-algo-skills",
+  "title": "第 2 章随堂练习 · 双指针与回溯",
+  "questions": [
+    {
+      "id": "q-ch-algo-skills-1",
+      "stem": "有序数组两数之和对撞指针的每步移动为什么是「安全」的？",
+      "options": [
+        "运气好",
+        "s < target 时，numbers[left] 与任何更右的配对只会更大 → left 不可能再出现在解里——每步排除一行候选且不漏解",
+        "因为数组短",
+        "因为用了二分"
+      ],
+      "answer": 1,
+      "explanation": "排除的正确性依赖有序性：和太小则左指针出局，太大则右指针出局。每步安全排除一行候选，n 步完成且不漏——这就是 O(n) 的来源。",
+      "lessonId": "l-algo-window"
+    },
+    {
+      "id": "q-ch-algo-skills-2",
+      "stem": "滑动窗口找「最长」与找「最短」时，收缩方向的区别是？",
+      "options": [
+        "没有区别",
+        "找最长（LC 3）：约束被破坏时被动收缩；找最短（LC 76）：满足约束时主动收缩——收缩方向由目标方向决定",
+        "都只扩张不收缩",
+        "找最短时先收缩后扩张"
+      ],
+      "answer": 1,
+      "explanation": "「破坏才缩」维持合法性求最长；「满足就缩」在合法性内求极限短。两步曲的骨架相同，收缩的触发条件相反。",
+      "lessonId": "l-algo-window"
+    },
+    {
+      "id": "q-ch-algo-skills-3",
+      "stem": "LC 76 的 missing 总账 + need 明细账设计解决了什么问题？",
+      "options": [
+        "节省内存",
+        "把「窗口是否覆盖 t 全部需求」的判断降到 O(1)——need 变负表示超额、missing 归零表示覆盖，约束状态可增量维护",
+        "让代码更短",
+        "避免排序"
+      ],
+      "answer": 1,
+      "explanation": "增量维护的计数器是滑动窗口进阶题的通用手法（LC 438/567 同款）：每次进出只 O(1) 更新账本，不必每次重扫窗口判断合法性。",
+      "lessonId": "l-algo-window"
+    },
+    {
+      "id": "q-ch-algo-skills-4",
+      "stem": "回溯三模板（排列/组合/子集）的核心差异是？",
+      "options": [
+        "递归深度不同",
+        "选择列表的收缩方式：排列用 used 过滤全量、组合/子集用 start 只向后选、子集在每节点收割而排列组合只在叶子收割",
+        "只有代码风格差异",
+        "排列不能用回溯"
+      ],
+      "answer": 1,
+      "explanation": "一套心跳（做选择→递归→撤销），三份差异（起点、过滤、收割时机）。「防顺序重复」用 start，「能否重选」用 used，答案位置看模板。",
+      "lessonId": "l-algo-backtrack"
+    },
+    {
+      "id": "q-ch-algo-skills-5",
+      "stem": "回溯里 res.append(path[:]) 的拷贝为什么必须？",
+      "options": [
+        "让代码更快",
+        "path 是共享引用且后续会被 pop 清空——不拷贝则 res 里所有元素指向同一个 list，最终全是空",
+        "Python 强制要求",
+        "拷贝能剪枝"
+      ],
+      "answer": 1,
+      "explanation": "Python 列表是引用语义：append(path) 存的是指针，回溯清空 path 后 res 里的「快照」全部跟着变空。path[:] 创建独立副本。",
+      "lessonId": "l-algo-backtrack"
+    },
+    {
+      "id": "q-ch-algo-skills-6",
+      "stem": "N 皇后的剪枝为什么需要三个集合（cols/diag1/diag2）？",
+      "options": [
+        "分别记录 Q 的三个坐标",
+        "列冲突用 col、两条斜线冲突用 (r-c) 与 (r+c)——同一斜线上的所有格子共享同一差值/和值，斜线身份由此定义",
+        "三个集合轮流使用",
+        "其实一个集合就够"
+      ],
+      "answer": 1,
+      "explanation": "皇后互斥的三种几何关系：同列、同主对角线（r-c 恒定）、同副对角线（r+c 恒定）。漏任何一个集合都会让非法解溜进结果。",
+      "lessonId": "l-algo-backtrack"
+    }
+  ]
+}

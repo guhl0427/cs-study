@@ -1,0 +1,22 @@
+{
+  "id": "c-algo-advanced",
+  "domainSlug": "cs-fundamentals",
+  "slug": "algo-advanced",
+  "title": "算法进阶专题：DP、窗口与回溯",
+  "summary": "面试算法的三大考区一次铺满：动态规划的状态设计推导（一维到二维到背包）、双指针与滑动窗口四族套路、回溯三模板与剪枝——全部用 LeetCode 真题配手算作业。",
+  "difficulty": 3,
+  "audience": "学完《数据结构与算法入门》、准备面试刷题的学习者",
+  "prereqs": "《数据结构与算法入门》全部内容（大 O / 数组链表 / 哈希 / 递归）；建议同步开一个 LeetCode 账号",
+  "chapters": [
+    {
+      "id": "ch-algo-dp",
+      "title": "动态规划",
+      "lessons": ["l-algo-dp", "l-algo-dp2"]
+    },
+    {
+      "id": "ch-algo-skills",
+      "title": "双指针与回溯",
+      "lessons": ["l-algo-window", "l-algo-backtrack"]
+    }
+  ]
+}
